@@ -162,15 +162,17 @@ for (let i = 1; i <= 20; i++) {
  );
 }
 
-// Более короткий нос с округлым кончиком
-for (let i = 1; i <= 60; i++) {
- const t = i / 60;
- const radius = 0.40 * Math.sqrt(1 - t * t);
+
+ // Более длинный и слегка заострённый нос
+for (let i = 1; i <= 80; i++) {
+ const t = i / 80;
+ const radius = 0.40 * Math.pow(1 - t, 0.85);
 
  profile.push(
-  new THREE.Vector2(radius, 3.75 + 1.15 * t)
+  new THREE.Vector2(radius, 3.75 + 1.40 * t)
  );
 }
+
 
 const smoothGeometry = new THREE.LatheGeometry(
  profile,
