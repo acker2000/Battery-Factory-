@@ -107,18 +107,6 @@ const rimLight=new THREE.PointLight(0x4779bb,30,20);
 rimLight.position.set(-5,5,-4);
 scene.add(rimLight);
 
-// Материалы
-const bodyMat=new THREE.MeshStandardMaterial({
- color:0x303a43,metalness:0.75,roughness:0.32
-});
-const darkMat=new THREE.MeshStandardMaterial({
- color:0x151d25,metalness:0.65,roughness:0.4
-});
-const metalMat=new THREE.MeshStandardMaterial({
- color:0x929ba3,metalness:0.85,roughness:0.25
-});
-
-
 // Декоративная 3D-модель FP-9
 const rocket = new THREE.Group();
 scene.add(rocket);
