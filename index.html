@@ -407,16 +407,10 @@ let launchStart=0;
 function launchRocket(){
  if(launchStart)return;
  launchStart=Date.now();
+ flameGroup.visible=true;
  document.getElementById("status").textContent="АНИМАЦИЯ ЗАПУСКА";
 }
 
-function returnRocket(){
- launchStart=0;
- rocket.position.y=0;
- flame.visible=false;
- smoke.visible=false;
- document.getElementById("status").textContent="НА ПЛОЩАДКЕ";
-}
 
 function cameraZoom(factor){
  camera.position.sub(controls.target).multiplyScalar(factor);
