@@ -102,40 +102,89 @@ sunLight.castShadow=true;
 sunLight.shadow.mapSize.set(1024,1024);
 scene.add(sunLight);
 
-// ПОЛЕ С ТРАВОЙ
-const grassCanvas=document.createElement("canvas");
-grassCanvas.width=512;
-grassCanvas.height=512;
-const gctx=grassCanvas.getContext("2d");
-gctx.fillStyle="#527d32";
-gctx.fillRect(0,0,512,512);
 
-for(let i=0;i<9000;i++){
- const x=Math.random()*512;
- const y=Math.random()*512;
- gctx.strokeStyle=Math.random()>0.5?"#789b43":"#315c29";
- gctx.globalAlpha=0.35;
- gctx.lineWidth=1+Math.random();
+ // РЕАЛИСТИЧНАЯ ЗЕМЛЯ И ТРАВА
+const grassCanvas=document.createElement("canvas");
+grassCanvas.width=1024;
+grassCanvas.height=1024;
+
+const gctx=grassCanvas.getContext("2d");
+
+// Основной цвет травы
+gctx.fillStyle="#557b35";
+gctx.fillRect(0,0,1024,1024);
+
+// Неоднородные участки травы и почвы
+for(let i=0;i<650;i++){
+ const x=Math.random()*1024;
+ const y=Math.random()*1024;
+ const r=8+Math.random()*35;
+
+ const colors=[
+  "rgba(110,135,59,0.20)",
+  "rgba(38,75,31,0.25)",
+  "rgba(139,112,62,0.16)",
+  "rgba(75,105,43,0.25)"
+ ];
+
+ gctx.fillStyle=colors[Math.floor(Math.random()*colors.length)];
+ gctx.beginPath();
+ gctx.ellipse(x,y,r,r*.65,Math.random()*3,0,Math.PI*2);
+ gctx.fill();
+}
+
+// Множество тонких травинок
+for(let i=0;i<26000;i++){
+ const x=Math.random()*1024;
+ const y=Math.random()*1024;
+
+ gctx.strokeStyle=Math.random()>.5?"#91a957":"#294d27";
+ gctx.globalAlpha=.25+Math.random()*.4;
+ gctx.lineWidth=.5+Math.random()*1.2;
+
  gctx.beginPath();
  gctx.moveTo(x,y);
- gctx.lineTo(x+(Math.random()-.5)*3,y-2-Math.random()*6);
+ gctx.lineTo(x+(Math.random()-.5)*5,y-2-Math.random()*9);
  gctx.stroke();
 }
+
+// Мелкие камешки
+gctx.globalAlpha=1;
+for(let i=0;i<350;i++){
+ const x=Math.random()*1024;
+ const y=Math.random()*1024;
+ const r=1+Math.random()*2.5;
+
+ gctx.fillStyle=Math.random()>.5?"#777866":"#aaa18a";
+ gctx.beginPath();
+ gctx.ellipse(x,y,r,r*.65,Math.random()*3,0,Math.PI*2);
+ gctx.fill();
+}
+
 gctx.globalAlpha=1;
 
 const grassTexture=new THREE.CanvasTexture(grassCanvas);
 grassTexture.wrapS=THREE.RepeatWrapping;
 grassTexture.wrapT=THREE.RepeatWrapping;
-grassTexture.repeat.set(35,35);
+grassTexture.repeat.set(25,25);
+grassTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
 
+// РЕЛЬЕФ МЕЛКИХ ДЕТАЛЕЙ
 const ground=new THREE.Mesh(
  new THREE.PlaneGeometry(500,500),
- new THREE.MeshStandardMaterial({map:grassTexture,roughness:1})
+ new THREE.MeshStandardMaterial({
+  map:grassTexture,
+  bumpMap:grassTexture,
+  bumpScale:0.055,
+  roughness:1
+ })
 );
+
 ground.rotation.x=-Math.PI/2;
-ground.position.y=-0.91;
+ground.position.y=-.91;
 ground.receiveShadow=true;
 scene.add(ground);
+
 
 // ХОЛМЫ
 const hillMat=new THREE.MeshStandardMaterial({color:0x648c47,roughness:1});
