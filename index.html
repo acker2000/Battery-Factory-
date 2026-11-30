@@ -74,8 +74,8 @@ button{
   document.body.appendChild(box);
 }, true);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x090e16);
-scene.fog = new THREE.Fog(0x090e16,15,35);
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb,45,120);
 
 const camera = new THREE.PerspectiveCamera(
  45,window.innerWidth/window.innerHeight,0.1,1000
@@ -255,11 +255,12 @@ baseRing.rotation.x=Math.PI/2;
 baseRing.position.y=-0.69;
 scene.add(baseRing);
 
-// Пол
+// Зелёное поле
 const ground=new THREE.Mesh(
- new THREE.PlaneGeometry(200,200),
+ new THREE.PlaneGeometry(500,500),
  new THREE.MeshStandardMaterial({
-  color:0x0c121a,roughness:0.85
+  color:0x477d32,
+  roughness:1
  })
 );
 ground.rotation.x=-Math.PI/2;
