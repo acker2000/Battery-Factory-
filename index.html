@@ -402,7 +402,81 @@ const ring=new THREE.Mesh(
 ring.rotation.x=Math.PI/2;
 ring.position.y=-.69;
 scene.add(ring);
+// ДОПОЛНИТЕЛЬНОЕ ОФОРМЛЕНИЕ СТАРТОВОЙ ПЛОЩАДКИ
+const padBase = new THREE.Mesh(
+ new THREE.CylinderGeometry(4.8,4.8,.16,64),
+ new THREE.MeshStandardMaterial({
+  color:0x59636a,
+  metalness:.25,
+  roughness:.85
+ })
+);
+padBase.position.y=-.98;
+padBase.receiveShadow=true;
+scene.add(padBase);
 
+// ВНЕШНЕЕ МЕТАЛЛИЧЕСКОЕ КОЛЬЦО
+const padOuterRing = new THREE.Mesh(
+ new THREE.TorusGeometry(4.35,.035,8,100),
+ metalMat
+);
+padOuterRing.rotation.x=Math.PI/2;
+padOuterRing.position.y=-.885;
+scene.add(padOuterRing);
+
+// ЖЁЛТОЕ ВНУТРЕННЕЕ КОЛЬЦО
+const padInnerRing = new THREE.Mesh(
+ new THREE.TorusGeometry(3.65,.025,8,100),
+ new THREE.MeshStandardMaterial({color:0xf0b94d})
+);
+padInnerRing.rotation.x=Math.PI/2;
+padInnerRing.position.y=-.885;
+scene.add(padInnerRing);
+
+// РАЗМЕТКА ПО КРАЮ ПЛОЩАДКИ
+const markingMat = new THREE.MeshStandardMaterial({
+ color:0xe4e8e9,
+ roughness:.8
+});
+
+for(let i=0;i<24;i++){
+ const a=i/24*Math.PI*2;
+
+ const mark=new THREE.Mesh(
+  new THREE.BoxGeometry(.42,.018,.075),
+  markingMat
+ );
+
+ mark.position.set(
+  Math.cos(a)*4.05,
+  -.875,
+  Math.sin(a)*4.05
+ );
+
+ mark.rotation.y=-a;
+ scene.add(mark);
+}
+
+// СИГНАЛЬНЫЕ ОГНИ
+const padLights=[];
+
+for(let i=0;i<8;i++){
+ const a=i/8*Math.PI*2;
+
+ const lamp=new THREE.Mesh(
+  new THREE.SphereGeometry(.105,10,8),
+  new THREE.MeshBasicMaterial({color:0x55dfff})
+ );
+
+ lamp.position.set(
+  Math.cos(a)*4.55,
+  -.72,
+  Math.sin(a)*4.55
+ );
+
+ scene.add(lamp);
+ padLights.push(lamp);
+}
 
 // ПЛАМЯ
 const flameGroup = new THREE.Group();
