@@ -19,7 +19,17 @@ body{margin:0;overflow:hidden;background:#87ceeb;color:white;font-family:Arial,s
 button{color:white;background:#172c3cdd;border:1px solid #ffffff77;border-radius:10px;padding:12px 16px;font-size:16px}
 .launchPanel{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:8;display:flex;gap:10px}
 .launchButton{background:linear-gradient(#f5bd4d,#b85e18);border:1px solid #ffe4a5;padding:15px 28px;font-weight:bold;font-size:16px;letter-spacing:1px;border-radius:14px}
-@media(max-width:600px){
+#mapScreen{
+ position:fixed;
+ inset:0;
+ z-index:4;
+ display:none;
+ background:#dce5d5;
+}
+#mapScreen.active{
+ display:block;
+}
+ @media(max-width:600px){
  .top{top:10px;left:13px}
  .info{left:9px;bottom:85px;padding:9px}
  .controls{right:9px;bottom:85px}
@@ -29,6 +39,7 @@ button{color:white;background:#172c3cdd;border:1px solid #ffffff77;border-radius
 <body>
 
 <div id="scene"></div>
+ <div id="mapScreen"></div>
 
 <div class="top">
  <h1>FP-9</h1>
@@ -45,6 +56,7 @@ button{color:white;background:#172c3cdd;border:1px solid #ffffff77;border-radius
  <button onclick="cameraZoom(0.8)">＋</button>
  <button onclick="cameraZoom(1.25)">－</button>
  <button onclick="resetView()">↻</button>
+ <button onclick="toggleMap()">КАРТА</button>
 </div>
 
 <div class="launchPanel">
@@ -54,6 +66,8 @@ button{color:white;background:#172c3cdd;border:1px solid #ffffff77;border-radius
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+ <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
 window.addEventListener("error",function(e){
@@ -63,6 +77,43 @@ window.addEventListener("error",function(e){
  document.body.appendChild(box);
 },true);
 
+ // ИНТЕРАКТИВНАЯ ГЕОГРАФИЧЕСКАЯ КАРТА
+let map=null;
+
+function toggleMap(){
+ const screen=document.getElementById("mapScreen");
+ screen.classList.toggle("active");
+
+ if(screen.classList.contains("active")){
+  if(!map){
+   map=L.map("mapScreen").setView([51.2,37.5],4);
+
+   L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+     maxZoom:18,
+     attribution:"© OpenStreetMap"
+    }
+   ).addTo(map);
+
+   const cities=[
+    ["Киев",50.4501,30.5234],
+    ["Львов",49.8397,24.0297],
+    ["Одесса",46.4825,30.7233],
+    ["Харьков",49.9935,36.2304],
+    ["Москва",55.7558,37.6173]
+   ];
+
+   cities.forEach(c=>{
+    L.marker([c[1],c[2]])
+     .addTo(map)
+     .bindTooltip(c[0]);
+   });
+  }
+
+  setTimeout(()=>map.invalidateSize(),200);
+ }
+}
 // СЦЕНА
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87ceeb);
