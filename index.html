@@ -154,6 +154,9 @@ function onGameMapClick(e){
   "Широта: "+selectedPoint.lat+"<br>"+
   "Долгота: "+selectedPoint.lng
  ).openPopup();
+document.getElementById("targetPanel").style.display="block";
+document.getElementById("targetCoords").textContent=
+ "Широта: "+selectedPoint.lat+" | Долгота: "+selectedPoint.lng;
 }
 // СЦЕНА
 const scene=new THREE.Scene();
