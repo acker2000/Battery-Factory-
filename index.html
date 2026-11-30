@@ -143,27 +143,38 @@ const accentMat = new THREE.MeshStandardMaterial({
 });
 
 
-// Гладкий цельный корпус FP-9
+
+ // Гладкий цельный корпус FP-9
 const profile = [
  new THREE.Vector2(0, -0.30),
  new THREE.Vector2(0.48, -0.30),
- new THREE.Vector2(0.48, 3.75)
+ new THREE.Vector2(0.48, 3.45)
 ];
 
-// Плавная заострённая носовая часть
-for (let i = 1; i <= 60; i++) {
- const t = i / 60;
+// Плавное сужение головной части
+for (let i = 1; i <= 20; i++) {
+ const t = i / 20;
  const smooth = t * t * (3 - 2 * t);
- const radius = 0.48 * (1 - smooth);
+ const radius = 0.48 - 0.08 * smooth;
 
  profile.push(
-  new THREE.Vector2(radius, 3.75 + 1.55 * t)
+  new THREE.Vector2(radius, 3.45 + 0.30 * t)
+ );
+}
+
+// Более короткий нос с округлым кончиком
+for (let i = 1; i <= 60; i++) {
+ const t = i / 60;
+ const radius = 0.40 * Math.sqrt(1 - t * t);
+
+ profile.push(
+  new THREE.Vector2(radius, 3.75 + 1.15 * t)
  );
 }
 
 const smoothGeometry = new THREE.LatheGeometry(
  profile,
- 96
+ 128
 );
 
 const smoothBody = new THREE.Mesh(
