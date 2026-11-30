@@ -615,32 +615,43 @@ function animate(){
  updateSmoke();
 
  if(launchStart){
-  const elapsed=(Date.now()-launchStart)/1000;
+ const elapsed=(Date.now()-launchStart)/1000;
 
-  if(elapsed<4){
-   const t=elapsed/4;
-   rocket.position.y=15*t*t;
+ if(elapsed<4.8){
+  const t=elapsed/4.8;
+  const smooth=t*t*(3-2*t);
 
-   flameGroup.visible=true;
+  rocket.position.y=13*smooth;
 
-   flame.scale.set(
-    1+Math.random()*.18,
-    .8+Math.random()*.4,
-    1+Math.random()*.18
-   );
+  flameGroup.visible=true;
 
-   createSmoke();
+  flame.scale.set(
+   1+Math.random()*.16,
+   .85+Math.random()*.3,
+   1+Math.random()*.16
+  );
 
-  }else if(elapsed<7){
-   rocket.position.y=15;
-   flameGroup.visible=false;
+  if(elapsed>.35)createSmoke();
 
-  }else{
-   returnRocket();
-  }
+ }else if(elapsed<6.5){
+  rocket.position.y=13;
+  flameGroup.visible=false;
+
+ }else{
+  returnRocket();
  }
+}
 
- controls.update();
+// СИГНАЛЬНЫЕ ОГНИ
+const pulse=0.72+Math.sin(Date.now()*.004)*.22;
+
+padLights.forEach((lamp,i)=>{
+ lamp.material.color.setHex(
+  i%2===0?0x55dfff:0xffc65a
+ );
+
+ lamp.scale.setScalar(pulse);
+});
  renderer.render(scene,camera);
 }
 animate();
