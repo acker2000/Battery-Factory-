@@ -157,6 +157,17 @@ function onGameMapClick(e){
 document.getElementById("targetPanel").style.display="block";
 document.getElementById("targetCoords").textContent=
  "Широта: "+selectedPoint.lat+" | Долгота: "+selectedPoint.lng;
+function clearGamePoint(){
+ if(targetMarker){
+  map.removeLayer(targetMarker);
+  targetMarker=null;
+ }
+
+ selectedPoint=null;
+
+ document.getElementById("targetPanel").style.display="none";
+ document.getElementById("targetCoords").textContent="ТОЧКА НЕ ВЫБРАНА";
+}
 }
 // СЦЕНА
 const scene=new THREE.Scene();
