@@ -190,26 +190,41 @@ smoothBody.receiveShadow = true;
 rocket.add(smoothBody);
 
  
- // Четыре декоративных хвостовых элемента
+
+ // Четыре треугольных декоративных хвостовых элемента
 for (let i = 0; i < 4; i++) {
- const tail = new THREE.Mesh(
-  new THREE.BoxGeometry(0.38, 0.42, 0.055),
-  darkMat
+ const finShape = new THREE.Shape();
+
+ finShape.moveTo(0, -0.075);
+ finShape.lineTo(0, 0.075);
+ finShape.lineTo(0.07, -0.075);
+ finShape.closePath();
+
+ const finGeometry = new THREE.ShapeGeometry(finShape);
+
+ const fin = new THREE.Mesh(
+  finGeometry,
+  new THREE.MeshStandardMaterial({
+   color: 0x263747,
+   metalness: 0.35,
+   roughness: 0.55,
+   side: THREE.DoubleSide
+  })
  );
 
  const angle = i * Math.PI / 2;
 
- tail.position.set(
-  Math.cos(angle) * 0.58,
+ fin.position.set(
+  Math.cos(angle) * 0.46,
   0.05,
-  Math.sin(angle) * 0.58
+  Math.sin(angle) * 0.46
  );
 
- tail.rotation.y = -angle;
- tail.castShadow = true;
- tail.receiveShadow = true;
+ fin.rotation.y = -angle;
+ fin.castShadow = true;
+ fin.receiveShadow = true;
 
- rocket.add(tail);
+ rocket.add(fin);
 }
 
 
