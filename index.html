@@ -232,33 +232,7 @@ for (let i = 0; i < 4; i++) {
  rocket.add(fin);
 }
 
-// Дополнительная декоративная маркировка
-const detailCanvas = document.createElement("canvas");
-detailCanvas.width = 512;
-detailCanvas.height = 128;
 
-const dctx = detailCanvas.getContext("2d");
-dctx.clearRect(0, 0, 512, 128);
-dctx.fillStyle = "#d4dce3";
-dctx.font = "bold 34px Arial";
-dctx.textAlign = "center";
-dctx.fillText("DISPLAY MODEL", 256, 75);
-
-const detailTexture = new THREE.CanvasTexture(detailCanvas);
-
-const detailLabel = new THREE.Mesh(
- new THREE.PlaneGeometry(0.85, 0.21),
- new THREE.MeshBasicMaterial({
-  map: detailTexture,
-  transparent: true,
-  side: THREE.DoubleSide,
-  depthWrite: false
- })
-);
-
-detailLabel.position.set(0.485, 1.95, 0);
-detailLabel.rotation.y = Math.PI / 2;
-rocket.add(detailLabel);
  rocket.scale.set(0.94, 1.20, 0.94);
 
 // Площадка
