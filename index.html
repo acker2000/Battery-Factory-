@@ -118,93 +118,175 @@ const metalMat=new THREE.MeshStandardMaterial({
  color:0x929ba3,metalness:0.85,roughness:0.25
 });
 
-// Модель — декоративная экспозиционная геометрия
-const rocket=new THREE.Group();
+
+// Декоративная 3D-модель FP-9
+const rocket = new THREE.Group();
 scene.add(rocket);
 
-// Корпус
-function cylinder(radius1,radius2,height,y,material){
- const mesh=new THREE.Mesh(
-  new THREE.CylinderGeometry(radius1,radius2,height,48),
+// Материалы корпуса
+const bodyMat = new THREE.MeshStandardMaterial({
+ color: 0x46515b,
+ metalness: 0.72,
+ roughness: 0.3
+});
+
+const darkMat = new THREE.MeshStandardMaterial({
+ color: 0x18232d,
+ metalness: 0.65,
+ roughness: 0.35
+});
+
+const metalMat = new THREE.MeshStandardMaterial({
+ color: 0xb0bac3,
+ metalness: 0.88,
+ roughness: 0.22
+});
+
+const accentMat = new THREE.MeshStandardMaterial({
+ color: 0xb58b42,
+ metalness: 0.7,
+ roughness: 0.3
+});
+
+// Основной корпус
+function cylinder(radiusTop, radiusBottom, height, y, material) {
+ const mesh = new THREE.Mesh(
+  new THREE.CylinderGeometry(
+   radiusTop, radiusBottom, height, 64
+  ),
   material
  );
- mesh.position.y=y;
- mesh.castShadow=true;
- mesh.receiveShadow=true;
+ mesh.position.y = y;
+ mesh.castShadow = true;
+ mesh.receiveShadow = true;
  rocket.add(mesh);
  return mesh;
 }
 
-cylinder(0.48,0.48,3.8,2.0,bodyMat);
+cylinder(0.48, 0.48, 3.8, 2.0, bodyMat);
 
-// Верхняя часть
-cylinder(0.48,0.42,0.3,3.95,darkMat);
+// Верхний декоративный пояс
+cylinder(0.48, 0.46, 0.22, 3.93, darkMat);
+cylinder(0.46, 0.42, 0.12, 4.10, metalMat);
 
-// Носовой обтекатель — условная форма
-const nose=new THREE.Mesh(
- new THREE.ConeGeometry(0.42,1.35,48),
+// Носовая часть
+const nose = new THREE.Mesh(
+ new THREE.ConeGeometry(0.42, 1.35, 64),
  bodyMat
 );
-nose.position.y=4.78;
-nose.castShadow=true;
+nose.position.y = 4.78;
+nose.castShadow = true;
 rocket.add(nose);
 
-// Нижняя декоративная часть
-cylinder(0.46,0.48,0.35,-0.05,darkMat);
-cylinder(0.42,0.46,0.22,-0.32,metalMat);
+// Нижние декоративные элементы
+cylinder(0.48, 0.48, 0.22, 0.08, darkMat);
+cylinder(0.46, 0.48, 0.12, -0.09, metalMat);
+cylinder(0.43, 0.46, 0.16, -0.23, darkMat);
 
 // Декоративные кольца
-function ring(y,r){
- const mesh=new THREE.Mesh(
-  new THREE.TorusGeometry(r,0.025,8,64),
-  metalMat
+function ring(y, radius, material, thickness = 0.018) {
+ const mesh = new THREE.Mesh(
+  new THREE.TorusGeometry(radius, thickness, 10, 80),
+  material
  );
- mesh.rotation.x=Math.PI/2;
- mesh.position.y=y;
+ mesh.rotation.x = Math.PI / 2;
+ mesh.position.y = y;
  rocket.add(mesh);
 }
-ring(3.55,0.481);
-ring(0.35,0.481);
-ring(-0.15,0.46);
 
-// Стабилизаторы — условные декоративные панели
-for(let i=0;i<4;i++){
- const angle=i*Math.PI/2;
- const fin=new THREE.Mesh(
-  new THREE.BoxGeometry(0.055,0.9,0.65),
-  darkMat
- );
- fin.position.set(
-  Math.sin(angle)*0.48,
-  0.12,
-  Math.cos(angle)*0.48
- );
- fin.rotation.y=angle;
- fin.castShadow=true;
+ring(3.55, 0.482, metalMat);
+ring(3.38, 0.482, accentMat, 0.012);
+ring(0.42, 0.482, metalMat);
+ring(0.25, 0.482, accentMat, 0.012);
+ring(-0.15, 0.465, metalMat);
+
+// Наклонные декоративные стабилизаторы
+const finShape = new THREE.Shape();
+finShape.moveTo(0, -0.42);
+finShape.lineTo(0.42, -0.42);
+finShape.lineTo(0.72, 0.35);
+finShape.lineTo(0.12, 0.48);
+finShape.close();
+
+const finGeometry = new THREE.ExtrudeGeometry(finShape, {
+ depth: 0.055,
+ bevelEnabled: true,
+ bevelSegments: 2,
+ steps: 1,
+ bevelSize: 0.018,
+ bevelThickness: 0.012
+});
+
+for (let i = 0; i < 4; i++) {
+ const fin = new THREE.Mesh(finGeometry, darkMat);
+ const angle = i * Math.PI / 2;
+
+ fin.position.set(0.37, 0.15, -0.027);
+ fin.rotation.y = angle;
+ fin.castShadow = true;
+ fin.receiveShadow = true;
+
  rocket.add(fin);
 }
 
-// Надпись FP-9 на корпусе
-const canvas=document.createElement("canvas");
-canvas.width=512;canvas.height=256;
-const ctx=canvas.getContext("2d");
-ctx.fillStyle="#303a43";
-ctx.fillRect(0,0,512,256);
-ctx.fillStyle="#d9e0e5";
-ctx.font="bold 100px Arial";
-ctx.textAlign="center";
-ctx.fillText("FP-9",256,145);
+// Маркировка FP-9
+const canvas = document.createElement("canvas");
+canvas.width = 512;
+canvas.height = 256;
 
-const texture=new THREE.CanvasTexture(canvas);
-const label=new THREE.Mesh(
- new THREE.PlaneGeometry(0.9,0.45),
+const ctx = canvas.getContext("2d");
+ctx.clearRect(0, 0, 512, 256);
+
+ctx.font = "bold 105px Arial";
+ctx.textAlign = "center";
+ctx.textBaseline = "middle";
+ctx.fillStyle = "#f0f3f5";
+ctx.fillText("FP-9", 256, 128);
+
+const texture = new THREE.CanvasTexture(canvas);
+texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+const label = new THREE.Mesh(
+ new THREE.PlaneGeometry(0.9, 0.45),
  new THREE.MeshBasicMaterial({
-  map:texture,transparent:true,side:THREE.DoubleSide
+  map: texture,
+  transparent: true,
+  side: THREE.DoubleSide,
+  depthWrite: false
  })
 );
-label.position.set(0.485,2.4,0);
-label.rotation.y=Math.PI/2;
+
+label.position.set(0.485, 2.4, 0);
+label.rotation.y = Math.PI / 2;
 rocket.add(label);
+
+// Дополнительная декоративная маркировка
+const detailCanvas = document.createElement("canvas");
+detailCanvas.width = 512;
+detailCanvas.height = 128;
+
+const dctx = detailCanvas.getContext("2d");
+dctx.clearRect(0, 0, 512, 128);
+dctx.fillStyle = "#d4dce3";
+dctx.font = "bold 34px Arial";
+dctx.textAlign = "center";
+dctx.fillText("DISPLAY MODEL", 256, 75);
+
+const detailTexture = new THREE.CanvasTexture(detailCanvas);
+
+const detailLabel = new THREE.Mesh(
+ new THREE.PlaneGeometry(0.85, 0.21),
+ new THREE.MeshBasicMaterial({
+  map: detailTexture,
+  transparent: true,
+  side: THREE.DoubleSide,
+  depthWrite: false
+ })
+);
+
+detailLabel.position.set(0.485, 1.95, 0);
+detailLabel.rotation.y = Math.PI / 2;
+rocket.add(detailLabel);
 
 // Площадка
 const floor=new THREE.Mesh(
