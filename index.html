@@ -114,7 +114,27 @@ function toggleMap(){
   }
 
   setTimeout(()=>map.invalidateSize(),200);
+  map.off("click", onGameMapClick);
+map.on("click", onGameMapClick);
  }
+}
+function onGameMapClick(e){
+ selectedPoint={
+  lat:e.latlng.lat.toFixed(5),
+  lng:e.latlng.lng.toFixed(5)
+ };
+
+ if(targetMarker){
+  map.removeLayer(targetMarker);
+ }
+
+ targetMarker=L.marker(e.latlng).addTo(map);
+
+ targetMarker.bindPopup(
+  "Игровая точка<br>"+
+  "Широта: "+selectedPoint.lat+"<br>"+
+  "Долгота: "+selectedPoint.lng
+ ).openPopup();
 }
 // СЦЕНА
 const scene=new THREE.Scene();
