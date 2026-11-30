@@ -410,7 +410,18 @@ function launchRocket(){
  flameGroup.visible=true;
  document.getElementById("status").textContent="АНИМАЦИЯ ЗАПУСКА";
 }
+function returnRocket(){
+ launchStart=0;
+ rocket.position.y=0;
+ flameGroup.visible=false;
 
+ for(const p of smokeParticles){
+  p.active=false;
+  p.mesh.visible=false;
+ }
+
+ document.getElementById("status").textContent="НА ПЛОЩАДКЕ";
+}
 
 function cameraZoom(factor){
  camera.position.sub(controls.target).multiplyScalar(factor);
@@ -427,19 +438,29 @@ function resetView(){
 function animate(){
  requestAnimationFrame(animate);
 
+ updateSmoke();
+
  if(launchStart){
   const elapsed=(Date.now()-launchStart)/1000;
 
   if(elapsed<4){
    const t=elapsed/4;
    rocket.position.y=15*t*t;
-   flame.visible=true;
-   smoke.visible=true;
-   flame.scale.set(1+Math.random()*.18,.8+Math.random()*.5,1);
+
+   flameGroup.visible=true;
+
+   flame.scale.set(
+    1+Math.random()*.18,
+    .8+Math.random()*.4,
+    1+Math.random()*.18
+   );
+
+   createSmoke();
+
   }else if(elapsed<7){
    rocket.position.y=15;
-   flame.visible=false;
-   smoke.visible=false;
+   flameGroup.visible=false;
+
   }else{
    returnRocket();
   }
