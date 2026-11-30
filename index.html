@@ -142,86 +142,39 @@ const accentMat = new THREE.MeshStandardMaterial({
  roughness: 0.3
 });
 
-// Основной корпус
-function cylinder(radiusTop, radiusBottom, height, y, material) {
- const mesh = new THREE.Mesh(
-  new THREE.CylinderGeometry(
-   radiusTop, radiusBottom, height, 64
-  ),
-  material
+
+// Гладкий цельный корпус FP-9
+const profile = [
+ new THREE.Vector2(0, -0.30),
+ new THREE.Vector2(0.48, -0.30),
+ new THREE.Vector2(0.48, 3.75)
+];
+
+// Плавная заострённая носовая часть
+for (let i = 1; i <= 60; i++) {
+ const t = i / 60;
+ const smooth = t * t * (3 - 2 * t);
+ const radius = 0.48 * (1 - smooth);
+
+ profile.push(
+  new THREE.Vector2(radius, 3.75 + 1.55 * t)
  );
- mesh.position.y = y;
- mesh.castShadow = true;
- mesh.receiveShadow = true;
- rocket.add(mesh);
- return mesh;
 }
 
-cylinder(0.48, 0.48, 3.8, 2.0, bodyMat);
+const smoothGeometry = new THREE.LatheGeometry(
+ profile,
+ 96
+);
 
-// Верхний декоративный пояс
-cylinder(0.48, 0.46, 0.22, 3.93, darkMat);
-cylinder(0.46, 0.42, 0.12, 4.10, metalMat);
-
-// Носовая часть
-const nose = new THREE.Mesh(
- new THREE.ConeGeometry(0.42, 1.35, 64),
+const smoothBody = new THREE.Mesh(
+ smoothGeometry,
  bodyMat
 );
-nose.position.y = 4.78;
-nose.castShadow = true;
-rocket.add(nose);
 
-// Нижние декоративные элементы
-cylinder(0.48, 0.48, 0.22, 0.08, darkMat);
-cylinder(0.46, 0.48, 0.12, -0.09, metalMat);
-cylinder(0.43, 0.46, 0.16, -0.23, darkMat);
+smoothBody.castShadow = true;
+smoothBody.receiveShadow = true;
 
-// Декоративные кольца
-function ring(y, radius, material, thickness = 0.018) {
- const mesh = new THREE.Mesh(
-  new THREE.TorusGeometry(radius, thickness, 10, 80),
-  material
- );
- mesh.rotation.x = Math.PI / 2;
- mesh.position.y = y;
- rocket.add(mesh);
-}
-
-ring(3.55, 0.482, metalMat);
-ring(3.38, 0.482, accentMat, 0.012);
-ring(0.42, 0.482, metalMat);
-ring(0.25, 0.482, accentMat, 0.012);
-ring(-0.15, 0.465, metalMat);
-
-// Наклонные декоративные стабилизаторы
-const finShape = new THREE.Shape();
-finShape.moveTo(0, -0.42);
-finShape.lineTo(0.42, -0.42);
-finShape.lineTo(0.72, 0.35);
-finShape.lineTo(0.12, 0.48);
-
-
-const finGeometry = new THREE.ExtrudeGeometry(finShape, {
- depth: 0.055,
- bevelEnabled: true,
- bevelSegments: 2,
- steps: 1,
- bevelSize: 0.018,
- bevelThickness: 0.012
-});
-
-for (let i = 0; i < 4; i++) {
- const fin = new THREE.Mesh(finGeometry, darkMat);
- const angle = i * Math.PI / 2;
-
- fin.position.set(0.37, 0.15, -0.027);
- fin.rotation.y = angle;
- fin.castShadow = true;
- fin.receiveShadow = true;
-
- rocket.add(fin);
-}
+rocket.add(smoothBody);
 
 // Маркировка FP-9
 const canvas = document.createElement("canvas");
