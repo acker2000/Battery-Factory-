@@ -7,36 +7,22 @@
 <title>FP-9</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;overflow:hidden;
- background:#090d13;color:white;
- font-family:Arial,sans-serif;
-}
+body{margin:0;overflow:hidden;background:#87ceeb;color:white;font-family:Arial,sans-serif}
 #scene{position:fixed;inset:0}
-.top{
- position:fixed;top:20px;left:20px;z-index:5;
-}
-.top h1{font-size:25px;margin:0;letter-spacing:4px}
-.top p{font-size:11px;color:#8795a8;letter-spacing:3px}
-.info{
- position:fixed;bottom:25px;left:20px;z-index:5;
- background:#101923dd;border:1px solid #344353;
- padding:14px 18px;border-radius:12px;
-}
-.info strong{font-size:21px;letter-spacing:3px}
-.info small{display:block;color:#9aabba;margin-top:6px}
-.controls{
- position:fixed;right:15px;bottom:25px;
- display:flex;flex-direction:column;gap:9px;z-index:5
-}
-button{
- background:#172330;color:white;
- border:1px solid #405266;border-radius:10px;
- padding:13px 17px;font-size:15px;
-}
-.hint{
- position:fixed;top:24px;right:18px;
- color:#8191a3;font-size:11px;z-index:5
+.top{position:fixed;top:16px;left:18px;z-index:5;text-shadow:0 2px 5px #234}
+.top h1{font-size:26px;margin:0;letter-spacing:4px}
+.top p{font-size:11px;letter-spacing:3px}
+.info{position:fixed;left:12px;bottom:90px;z-index:5;background:#142333cc;border:1px solid #ffffff55;padding:11px 14px;border-radius:12px}
+.info strong{font-size:20px}
+.info small{display:block;color:#d2e0e8;margin-top:5px}
+.controls{position:fixed;right:12px;bottom:90px;display:flex;flex-direction:column;gap:8px;z-index:5}
+button{color:white;background:#172c3cdd;border:1px solid #ffffff77;border-radius:10px;padding:12px 16px;font-size:16px}
+.launchPanel{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:8;display:flex;gap:10px}
+.launchButton{background:linear-gradient(#f5bd4d,#b85e18);border:1px solid #ffe4a5;padding:15px 28px;font-weight:bold;font-size:16px;letter-spacing:1px;border-radius:14px}
+@media(max-width:600px){
+ .top{top:10px;left:13px}
+ .info{left:9px;bottom:85px;padding:9px}
+ .controls{right:9px;bottom:85px}
 }
 </style>
 </head>
@@ -46,15 +32,13 @@ button{
 
 <div class="top">
  <h1>FP-9</h1>
-<p>BALLISTIC MISSILE</p>
+ <p>3D ENVIRONMENT</p>
 </div>
-
-<div class="hint">FP-9 / 3D MODEL</div>
 
 <div class="info">
  <strong>FP-9</strong>
- <small>BALLISTIC MISSILE · DISPLAY MODEL</small>
- <small>INTERACTIVE 3D VIEW</small>
+ <small>3D DISPLAY MODEL</small>
+ <small id="status">НА ПЛОЩАДКЕ</small>
 </div>
 
 <div class="controls">
@@ -63,264 +47,336 @@ button{
  <button onclick="resetView()">↻</button>
 </div>
 
+<div class="launchPanel">
+ <button class="launchButton" onclick="launchRocket()">ЗАПУСК</button>
+ <button onclick="returnRocket()">↺</button>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
 <script>
- window.addEventListener("error", function(e) {
-  const box = document.createElement("div");
-  box.style.cssText = "position:fixed;top:10px;left:10px;right:10px;z-index:99999;background:#8b0000;color:white;padding:15px;font-size:14px;border-radius:10px;word-break:break-word;";
-  box.textContent = "ОШИБКА 3D: " + (e.message || (e.target && e.target.src) || "неизвестная ошибка");
-  document.body.appendChild(box);
-}, true);
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb,45,120);
+window.addEventListener("error",function(e){
+ const box=document.createElement("div");
+ box.style.cssText="position:fixed;top:10px;left:10px;right:10px;z-index:99999;background:#8b0000;color:white;padding:15px;font-size:14px;border-radius:10px";
+ box.textContent="ОШИБКА 3D: "+e.message;
+ document.body.appendChild(box);
+},true);
 
-const camera = new THREE.PerspectiveCamera(
- 45,window.innerWidth/window.innerHeight,0.1,1000
+// СЦЕНА
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87ceeb);
+scene.fog=new THREE.Fog(0x87ceeb,65,145);
+
+const camera=new THREE.PerspectiveCamera(
+ 45,window.innerWidth/window.innerHeight,0.1,500
 );
 camera.position.set(8,5,10);
 
-const renderer = new THREE.WebGLRenderer({
+const renderer=new THREE.WebGLRenderer({
  antialias:true,
  powerPreference:"high-performance"
 });
 renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
 document.getElementById("scene").appendChild(renderer.domElement);
 
-const controls = new THREE.OrbitControls(camera,renderer.domElement);
+// КАМЕРА
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;
 controls.dampingFactor=0.06;
 controls.minDistance=4;
-controls.maxDistance=19;
-controls.maxPolarAngle=Math.PI*0.92;
+controls.maxDistance=35;
+controls.maxPolarAngle=Math.PI*0.48;
 controls.target.set(0,2,0);
 
-// Освещение
-scene.add(new THREE.HemisphereLight(0x9eb9dc,0x252b35,1.5));
+// СВЕТ
+scene.add(new THREE.HemisphereLight(0xc9e7ff,0x53613a,1.8));
 
-const keyLight=new THREE.DirectionalLight(0xffffff,2.5);
-keyLight.position.set(5,10,7);
-keyLight.castShadow=true;
-scene.add(keyLight);
+const sunLight=new THREE.DirectionalLight(0xffffff,2.2);
+sunLight.position.set(-15,25,12);
+sunLight.castShadow=true;
+sunLight.shadow.mapSize.set(1024,1024);
+scene.add(sunLight);
 
-const rimLight=new THREE.PointLight(0x4779bb,30,20);
-rimLight.position.set(-5,5,-4);
-scene.add(rimLight);
+// ПОЛЕ С ТРАВОЙ
+const grassCanvas=document.createElement("canvas");
+grassCanvas.width=512;
+grassCanvas.height=512;
+const gctx=grassCanvas.getContext("2d");
+gctx.fillStyle="#527d32";
+gctx.fillRect(0,0,512,512);
 
-// Декоративная 3D-модель FP-9
-const rocket = new THREE.Group();
-scene.add(rocket);
+for(let i=0;i<9000;i++){
+ const x=Math.random()*512;
+ const y=Math.random()*512;
+ gctx.strokeStyle=Math.random()>0.5?"#789b43":"#315c29";
+ gctx.globalAlpha=0.35;
+ gctx.lineWidth=1+Math.random();
+ gctx.beginPath();
+ gctx.moveTo(x,y);
+ gctx.lineTo(x+(Math.random()-.5)*3,y-2-Math.random()*6);
+ gctx.stroke();
+}
+gctx.globalAlpha=1;
 
-// Материалы корпуса
-const bodyMat = new THREE.MeshStandardMaterial({
- color: 0x46515b,
- metalness: 0.72,
- roughness: 0.3
-});
+const grassTexture=new THREE.CanvasTexture(grassCanvas);
+grassTexture.wrapS=THREE.RepeatWrapping;
+grassTexture.wrapT=THREE.RepeatWrapping;
+grassTexture.repeat.set(35,35);
 
-const darkMat = new THREE.MeshStandardMaterial({
- color: 0x18232d,
- metalness: 0.65,
- roughness: 0.35
-});
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(500,500),
+ new THREE.MeshStandardMaterial({map:grassTexture,roughness:1})
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-0.91;
+ground.receiveShadow=true;
+scene.add(ground);
 
-const metalMat = new THREE.MeshStandardMaterial({
- color: 0xb0bac3,
- metalness: 0.88,
- roughness: 0.22
-});
+// ХОЛМЫ
+const hillMat=new THREE.MeshStandardMaterial({color:0x648c47,roughness:1});
+for(let i=0;i<14;i++){
+ const a=i/14*Math.PI*2;
+ const hill=new THREE.Mesh(
+  new THREE.SphereGeometry(1,18,12),hillMat
+ );
+ const r=42+(i%3)*8;
+ hill.position.set(Math.cos(a)*r,-2.5,Math.sin(a)*r-15);
+ hill.scale.set(18+(i%4)*3,6+(i%3)*2,12);
+ scene.add(hill);
+}
 
-const accentMat = new THREE.MeshStandardMaterial({
- color: 0xb58b42,
- metalness: 0.7,
- roughness: 0.3
-});
-
-
-
- // Гладкий цельный корпус FP-9
-const profile = [
- new THREE.Vector2(0, -0.30),
- new THREE.Vector2(0.48, -0.30),
- new THREE.Vector2(0.48, 3.45)
+// ДЕРЕВЬЯ
+const trunkMat=new THREE.MeshStandardMaterial({color:0x60452d});
+const leafMats=[
+ new THREE.MeshStandardMaterial({color:0x245b32}),
+ new THREE.MeshStandardMaterial({color:0x34733b}),
+ new THREE.MeshStandardMaterial({color:0x416f36})
 ];
 
-// Плавное сужение головной части
-for (let i = 1; i <= 20; i++) {
- const t = i / 20;
- const smooth = t * t * (3 - 2 * t);
- const radius = 0.48 - 0.08 * smooth;
+function makeTree(x,z,size){
+ const tree=new THREE.Group();
+ const h=2.1;
 
- profile.push(
-  new THREE.Vector2(radius, 3.45 + 0.30 * t)
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.12,.2,h,7),trunkMat
  );
+ trunk.position.y=h/2;
+ tree.add(trunk);
+
+ for(let k=0;k<3;k++){
+  const crown=new THREE.Mesh(
+   new THREE.ConeGeometry(.9-k*.14,1.5,7),
+   leafMats[k%3]
+  );
+  crown.position.y=h*.6+k*.62;
+  tree.add(crown);
+ }
+ tree.position.set(x,-.9,z);
+ tree.scale.setScalar(size);
+ scene.add(tree);
 }
 
-
- // Более длинный и слегка заострённый нос
-for (let i = 1; i <= 80; i++) {
- const t = i / 80;
- const radius = 0.40 * Math.pow(1 - t, 0.85);
-
- profile.push(
-  new THREE.Vector2(radius, 3.75 + 1.40 * t)
- );
+for(let i=0;i<65;i++){
+ const a=Math.random()*Math.PI*2;
+ const r=11+Math.random()*27;
+ const x=Math.cos(a)*r;
+ const z=Math.sin(a)*r-10;
+ if(Math.abs(x)<7&&z>-13&&z<5)continue;
+ makeTree(x,z,.8+Math.random()*.7);
 }
 
-
-const smoothGeometry = new THREE.LatheGeometry(
- profile,
- 128
-);
-
-const smoothBody = new THREE.Mesh(
- smoothGeometry,
- bodyMat
-);
-
-smoothBody.castShadow = true;
-smoothBody.receiveShadow = true;
-
-rocket.add(smoothBody);
-
- // Четыре декоративных хвостовых элемента
-for (let i = 0; i < 4; i++) {
- const finShape = new THREE.Shape();
-
- // Единый контур: треугольник и квадратное основание
- finShape.moveTo(0, 0);
- finShape.lineTo(0, 0.9);
- finShape.lineTo(0.24, 0.35);
- finShape.lineTo(0.24, 0);
- finShape.closePath();
-
- const finGeometry = new THREE.ExtrudeGeometry(
-  finShape,
-  {
-   depth: 0.035,
-   bevelEnabled: false
-  }
+// ОБЛАКА
+const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff});
+for(let i=0;i<10;i++){
+ const cloud=new THREE.Group();
+ for(let j=0;j<5;j++){
+  const puff=new THREE.Mesh(
+   new THREE.SphereGeometry(.8+Math.random()*.45,12,10),
+   cloudMat
+  );
+  puff.position.set((j-2)*.75,Math.random()*.3,0);
+  puff.scale.y=.65;
+  cloud.add(puff);
+ }
+ cloud.position.set(
+  (Math.random()-.5)*70,
+  14+Math.random()*9,
+  -35-Math.random()*40
  );
+ cloud.scale.setScalar(1+Math.random());
+ scene.add(cloud);
+}
 
- const fin = new THREE.Mesh(
-  finGeometry,
+// СОЛНЦЕ
+const sun=new THREE.Mesh(
+ new THREE.SphereGeometry(3,20,16),
+ new THREE.MeshBasicMaterial({color:0xffedb0})
+);
+sun.position.set(-28,24,-65);
+scene.add(sun);
+
+// РАКЕТА — ДЕКОРАТИВНАЯ 3D-МОДЕЛЬ
+const rocket=new THREE.Group();
+scene.add(rocket);
+
+const bodyMat=new THREE.MeshStandardMaterial({
+ color:0x46515b,metalness:.72,roughness:.3
+});
+const metalMat=new THREE.MeshStandardMaterial({
+ color:0xb0bac3,metalness:.88,roughness:.22
+});
+
+const profile=[
+ new THREE.Vector2(0,-.30),
+ new THREE.Vector2(.48,-.30),
+ new THREE.Vector2(.48,3.45)
+];
+
+for(let i=1;i<=20;i++){
+ const t=i/20;
+ const smooth=t*t*(3-2*t);
+ const radius=.48-.08*smooth;
+ profile.push(new THREE.Vector2(radius,3.45+.30*t));
+}
+
+for(let i=1;i<=80;i++){
+ const t=i/80;
+ const radius=.40*Math.pow(1-t,.85);
+ profile.push(new THREE.Vector2(radius,3.75+1.40*t));
+}
+
+const body=new THREE.Mesh(
+ new THREE.LatheGeometry(profile,128),bodyMat
+);
+body.castShadow=true;
+body.receiveShadow=true;
+rocket.add(body);
+
+// ЧЕТЫРЕ ДЕКОРАТИВНЫХ ХВОСТОВЫХ ЭЛЕМЕНТА
+for(let i=0;i<4;i++){
+ const shape=new THREE.Shape();
+ shape.moveTo(0,0);
+ shape.lineTo(0,.9);
+ shape.lineTo(.24,.35);
+ shape.lineTo(.24,0);
+ shape.closePath();
+
+ const fin=new THREE.Mesh(
+  new THREE.ExtrudeGeometry(shape,{
+   depth:.035,bevelEnabled:false
+  }),
   new THREE.MeshStandardMaterial({
-   color: 0x263747,
-   metalness: 0.3,
-   roughness: 0.6
+   color:0x263747,metalness:.3,roughness:.6
   })
  );
 
- const angle = i * Math.PI / 2;
-
- fin.position.set(
-  Math.cos(angle) * 0.43,
-  -0.05,
-  Math.sin(angle) * 0.43
- );
-
- fin.rotation.y = -angle;
- fin.castShadow = true;
- fin.receiveShadow = true;
-
+ const a=i*Math.PI/2;
+ fin.position.set(Math.cos(a)*.43,-.05,Math.sin(a)*.43);
+ fin.rotation.y=-a;
+ fin.castShadow=true;
+ fin.receiveShadow=true;
  rocket.add(fin);
 }
 
+rocket.scale.set(.94,1.20,.94);
 
- rocket.scale.set(0.94, 1.20, 0.94);
-
-// Площадка
+// ПЛОЩАДКА
 const floor=new THREE.Mesh(
- new THREE.CylinderGeometry(3.2,3.2,0.18,64),
+ new THREE.CylinderGeometry(3.2,3.2,.18,48),
  new THREE.MeshStandardMaterial({
-  color:0x202a35,metalness:0.5,roughness:0.65
+  color:0x303c45,metalness:.5,roughness:.65
  })
 );
-floor.position.y=-0.8;
+floor.position.y=-.8;
 floor.receiveShadow=true;
 scene.add(floor);
 
-// Кольцо на площадке
-const baseRing=new THREE.Mesh(
- new THREE.TorusGeometry(2.7,0.025,8,100),
- metalMat
+const ring=new THREE.Mesh(
+ new THREE.TorusGeometry(2.7,.025,8,80),metalMat
 );
-baseRing.rotation.x=Math.PI/2;
-baseRing.position.y=-0.69;
-scene.add(baseRing);
+ring.rotation.x=Math.PI/2;
+ring.position.y=-.69;
+scene.add(ring);
 
-
-// Реалистичное травяное поле
-const grassCanvas = document.createElement("canvas");
-grassCanvas.width = 512;
-grassCanvas.height = 512;
-
-const grassCtx = grassCanvas.getContext("2d");
-grassCtx.fillStyle = "#527d32";
-grassCtx.fillRect(0, 0, 512, 512);
-
-// Разные оттенки травы
-for (let i = 0; i < 14000; i++) {
- const x = Math.random() * 512;
- const y = Math.random() * 512;
- const light = Math.random();
-
- grassCtx.strokeStyle = light > 0.5
-  ? "#789b43"
-  : "#315c29";
-
- grassCtx.globalAlpha = 0.25 + Math.random() * 0.45;
- grassCtx.lineWidth = 0.5 + Math.random() * 1.5;
- grassCtx.beginPath();
- grassCtx.moveTo(x, y);
- grassCtx.lineTo(
-  x + (Math.random() - 0.5) * 3,
-  y - 2 - Math.random() * 7
- );
- grassCtx.stroke();
-}
-
-grassCtx.globalAlpha = 1;
-
-const grassTexture = new THREE.CanvasTexture(grassCanvas);
-grassTexture.wrapS = THREE.RepeatWrapping;
-grassTexture.wrapT = THREE.RepeatWrapping;
-grassTexture.repeat.set(45, 45);
-grassTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-
-const ground = new THREE.Mesh(
- new THREE.PlaneGeometry(500, 500),
- new THREE.MeshStandardMaterial({
-  color: 0x527d32,
-  roughness: 1
+// ДЕКОРАТИВНЫЙ СВЕТОВОЙ ЭФФЕКТ
+const flame=new THREE.Mesh(
+ new THREE.ConeGeometry(.24,1.5,12),
+ new THREE.MeshBasicMaterial({
+  color:0xff9b24,transparent:true,opacity:.9
  })
 );
+flame.rotation.x=Math.PI;
+flame.position.y=-1.15;
+flame.visible=false;
+rocket.add(flame);
 
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.91;
-ground.receiveShadow = true;
-scene.add(ground);
+const smoke=new THREE.Mesh(
+ new THREE.ConeGeometry(.48,2.4,12),
+ new THREE.MeshBasicMaterial({
+  color:0xcbd1d2,transparent:true,opacity:.38,
+  depthWrite:false
+ })
+);
+smoke.rotation.x=Math.PI;
+smoke.position.y=-1.65;
+smoke.visible=false;
+rocket.add(smoke);
 
+// ВИЗУАЛЬНАЯ АНИМАЦИЯ
+let launchStart=0;
 
+function launchRocket(){
+ if(launchStart)return;
+ launchStart=Date.now();
+ document.getElementById("status").textContent="АНИМАЦИЯ ЗАПУСКА";
+}
+
+function returnRocket(){
+ launchStart=0;
+ rocket.position.y=0;
+ flame.visible=false;
+ smoke.visible=false;
+ document.getElementById("status").textContent="НА ПЛОЩАДКЕ";
+}
 
 function cameraZoom(factor){
  camera.position.sub(controls.target).multiplyScalar(factor);
  controls.update();
 }
+
 function resetView(){
  camera.position.set(8,5,10);
  controls.target.set(0,2,0);
  controls.update();
 }
 
+// АНИМАЦИЯ СЦЕНЫ
 function animate(){
  requestAnimationFrame(animate);
+
+ if(launchStart){
+  const elapsed=(Date.now()-launchStart)/1000;
+
+  if(elapsed<4){
+   const t=elapsed/4;
+   rocket.position.y=15*t*t;
+   flame.visible=true;
+   smoke.visible=true;
+   flame.scale.set(1+Math.random()*.18,.8+Math.random()*.5,1);
+  }else if(elapsed<7){
+   rocket.position.y=15;
+   flame.visible=false;
+   smoke.visible=false;
+  }else{
+   returnRocket();
+  }
+ }
+
  controls.update();
  renderer.render(scene,camera);
 }
