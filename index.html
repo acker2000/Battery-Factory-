@@ -189,6 +189,30 @@ smoothBody.receiveShadow = true;
 
 rocket.add(smoothBody);
 
+ 
+ // Четыре декоративных хвостовых элемента
+for (let i = 0; i < 4; i++) {
+ const tail = new THREE.Mesh(
+  new THREE.BoxGeometry(0.38, 0.42, 0.055),
+  darkMat
+ );
+
+ const angle = i * Math.PI / 2;
+
+ tail.position.set(
+  Math.cos(angle) * 0.58,
+  0.05,
+  Math.sin(angle) * 0.58
+ );
+
+ tail.rotation.y = -angle;
+ tail.castShadow = true;
+ tail.receiveShadow = true;
+
+ rocket.add(tail);
+}
+
+
 // Маркировка FP-9
 const canvas = document.createElement("canvas");
 canvas.width = 512;
