@@ -181,6 +181,7 @@ function clearGamePoint(){
 
  document.getElementById("targetPanel").style.display="none";
  document.getElementById("targetCoords").textContent="ТОЧКА НЕ ВЫБРАНА";
+}
 function confirmGamePoint(){
  if(!selectedPoint){
   alert("Сначала выбери игровую точку на карте!");
@@ -191,7 +192,6 @@ function confirmGamePoint(){
   "ИГРОВАЯ ТОЧКА ПОДТВЕРЖДЕНА";
 
  document.getElementById("pointStatus").style.color="#65e6a0";
-}
 }
 // СЦЕНА
 const scene=new THREE.Scene();
