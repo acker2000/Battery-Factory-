@@ -5,192 +5,341 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Бутылочка — Игра знакомств</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  min-height:100vh;
- background:radial-gradient(circle at top,#24345b,#0b1020 70%);
- color:white;
+ padding:14px 10px 25px;
+ color:#fff4dc;
  font-family:Arial,sans-serif;
  text-align:center;
- padding:20px 12px;
+ background-color:#542b15;
+ background-image:
+  linear-gradient(90deg,#0003,transparent 15%,#ffffff0a 50%,transparent 85%,#0003),
+  repeating-linear-gradient(
+   0deg,
+   transparent 0px,
+   transparent 67px,
+   #32180c 68px,
+   #8c4c26 71px,
+   transparent 74px
+  ),
+  repeating-linear-gradient(
+   90deg,
+   #713a1d 0px,
+   #92532b 90px,
+   #663217 180px,
+   #9b5b30 270px
+  );
 }
-h1{margin:8px 0;font-size:30px}
-.subtitle{color:#aab8d8;margin-bottom:20px}
+
 .game{
  max-width:500px;
  margin:auto;
 }
-.arena{
- width:min(90vw,390px);
- height:min(90vw,390px);
- margin:20px auto;
- position:relative;
- border-radius:50%;
- border:2px solid #53658c;
- background:radial-gradient(circle,#26385c,#111b32 70%);
- box-shadow:0 0 35px #4169e155,inset 0 0 35px #0008;
+
+.header{
+ padding:15px 10px;
+ margin:0 auto 15px;
+ border:4px solid #6e3517;
+ border-radius:20px;
+ background:linear-gradient(135deg,#a9632e,#633014,#9a5427);
+ box-shadow:0 5px 0 #35180b,0 8px 18px #0008;
 }
+
+h1{
+ margin:0;
+ color:#ffd77c;
+ font-size:clamp(27px,8vw,39px);
+ text-shadow:2px 3px 2px #4a210b;
+}
+
+.subtitle{
+ margin-top:7px;
+ font-size:14px;
+ color:#ffe4b2;
+}
+
+.arena{
+ width:min(96vw,460px);
+ height:430px;
+ max-height:115vw;
+ margin:15px auto;
+ position:relative;
+ overflow:hidden;
+ border:3px solid #4d250f;
+ border-radius:17px;
+ background:
+  linear-gradient(90deg,#0002,transparent 25%,#ffffff0b 50%,transparent 75%,#0002),
+  repeating-linear-gradient(
+   0deg,
+   #96572d 0px,
+   #b8753e 48px,
+   #70401f 51px,
+   #a76735 54px,
+   #96572d 100px
+  );
+ box-shadow:
+  inset 0 0 35px #321707aa,
+  0 7px 18px #0008;
+}
+
 .player{
  position:absolute;
- width:75px;
+ width:70px;
  transform:translate(-50%,-50%);
- font-size:13px;
+ z-index:2;
+ font-size:12px;
  font-weight:bold;
+ text-shadow:1px 2px 2px #281307;
 }
+
 .avatar{
- width:48px;
- height:48px;
- margin:auto auto 5px;
- border-radius:50%;
+ width:45px;
+ height:45px;
+ margin:0 auto 4px;
  display:grid;
  place-items:center;
+ border-radius:13px;
+ border:3px solid #e8b66d;
+ background:linear-gradient(145deg,#70401f,#32180d);
+ box-shadow:0 3px 7px #0009,inset 0 0 8px #ffffff22;
  font-size:25px;
- background:#344c78;
- border:2px solid #829bd0;
 }
+
+.player-name{
+ display:block;
+ padding:4px 2px;
+ border:2px solid #8a4c24;
+ border-radius:8px;
+ background:linear-gradient(#673719,#321709);
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+
 .player.selected .avatar{
- background:#e5a92c;
- border-color:#ffe28a;
- box-shadow:0 0 22px #ffc44d;
+ border-color:#ffe47c;
+ box-shadow:0 0 20px #ffe078,0 0 35px #ff9e27;
+ background:linear-gradient(145deg,#bd792e,#63300f);
 }
+
+.player.selected .player-name{
+ color:#ffe17a;
+ border-color:#ffd36b;
+}
+
 .bottle{
  position:absolute;
  left:50%;
  top:50%;
- width:125px;
- height:38px;
+ width:135px;
+ height:42px;
  transform:translate(-50%,-50%);
  transform-origin:50% 50%;
- z-index:2;
+ z-index:4;
+ filter:drop-shadow(0 5px 5px #0009);
 }
+
 .bottle svg{
  width:100%;
  height:100%;
  overflow:visible;
 }
-.bottle.spinning{
- transition:transform 4.5s cubic-bezier(.12,.75,.12,1);
-}
+
 .center{
  position:absolute;
- width:12px;
- height:12px;
- border-radius:50%;
- background:#ffd36b;
  left:50%;
  top:50%;
+ width:11px;
+ height:11px;
  transform:translate(-50%,-50%);
- z-index:3;
- box-shadow:0 0 12px #ffd36b;
+ border-radius:50%;
+ background:#ffd36b;
+ border:2px solid #754116;
+ z-index:5;
 }
-button{
- border:0;
- border-radius:14px;
- padding:15px 20px;
- font-size:16px;
- font-weight:bold;
- cursor:pointer;
-}
+
 .spin{
  width:100%;
- color:#17120a;
- background:linear-gradient(135deg,#ffd66b,#f29d27);
- box-shadow:0 5px 20px #f4a52c44;
+ padding:17px 12px;
+ border:3px solid #713a18;
+ border-radius:17px;
+ color:#542608;
+ font-size:22px;
+ font-weight:900;
+ background:linear-gradient(180deg,#ffdf91,#d98a39);
+ box-shadow:0 5px 0 #48220d,0 8px 16px #0008;
+ text-shadow:0 1px #fff3;
+ cursor:pointer;
 }
-button:disabled{opacity:.5}
+
+.spin:active{
+ transform:translateY(3px);
+ box-shadow:0 2px 0 #48220d;
+}
+
+button:disabled{opacity:.55}
+
+.result{
+ display:none;
+ margin-top:18px;
+ padding:18px;
+ border:3px solid #b77a3b;
+ border-radius:16px;
+ color:#fff1cf;
+ background:linear-gradient(135deg,#75401e,#3e1d0c);
+ box-shadow:0 5px 12px #0007;
+}
+
+.result strong{
+ display:block;
+ margin:9px;
+ color:#ffdc79;
+ font-size:28px;
+}
+
+.section{
+ margin-top:17px;
+ padding:14px;
+ border:3px solid #75401d;
+ border-radius:15px;
+ background:linear-gradient(135deg,#8b4e27,#4c250f);
+ box-shadow:0 5px 12px #0007;
+}
+
 .controls{
  display:flex;
  gap:8px;
- margin-top:12px;
 }
+
 .controls input{
  flex:1;
  min-width:0;
  padding:13px;
- border-radius:12px;
- border:1px solid #53658c;
- background:#182541;
- color:white;
+ border:2px solid #9c683d;
+ border-radius:10px;
+ outline:none;
+ background:#f0d1a1;
+ color:#43200d;
  font-size:16px;
 }
+
 .add{
- background:#385b9a;
- color:white;
+ padding:10px 13px;
+ border:2px solid #603014;
+ border-radius:10px;
+ background:linear-gradient(#e9b46b,#a9632e);
+ color:#43200d;
+ font-weight:bold;
 }
+
 .players-list{
- margin:20px 0;
- padding:15px;
- border-radius:16px;
- background:#172440;
+ margin-top:16px;
+ padding:14px;
+ border:3px solid #75401d;
+ border-radius:15px;
  text-align:left;
+ background:linear-gradient(135deg,#824821,#49220e);
 }
-.players-list h3{margin:0 0 12px}
+
+.players-list h3{
+ margin:0 0 10px;
+ color:#ffdf9a;
+}
+
 .player-row{
  display:flex;
  justify-content:space-between;
  align-items:center;
- padding:8px 0;
- border-bottom:1px solid #ffffff15;
+ gap:8px;
+ padding:9px 0;
+ border-bottom:1px solid #ffffff25;
 }
+
 .remove{
- padding:5px 11px;
- background:#713b4a;
+ padding:6px 10px;
+ border:1px solid #4c1d0d;
+ border-radius:8px;
  color:white;
+ background:#78351e;
+}
+
+.hint{
+ margin:18px 5px;
+ color:#ffe0b0;
  font-size:13px;
 }
-.result{
- display:none;
- margin-top:18px;
- padding:20px;
- border-radius:18px;
- background:linear-gradient(135deg,#344d78,#202d4d);
+
+@media(max-width:370px){
+ .arena{height:390px}
+ .player{width:62px;font-size:11px}
+ .avatar{width:40px;height:40px;font-size:22px}
+ .bottle{width:115px}
+ .spin{font-size:19px}
 }
-.result strong{
- display:block;
- color:#ffd36b;
- font-size:27px;
- margin:10px;
-}
-.hint{color:#aab8d8;font-size:13px;margin-top:18px}
 </style>
 </head>
+
 <body>
 <div class="game">
- <h1>🍾 Бутылочка</h1>
- <div class="subtitle">Игра знакомств и новых впечатлений</div>
+
+ <div class="header">
+  <h1>🍾 БУТЫЛОЧКА</h1>
+  <div class="subtitle">♥ Знакомься • Общайся • Играй ♥</div>
+ </div>
 
  <div class="arena" id="arena">
+
   <div class="bottle" id="bottle">
    <svg viewBox="0 0 150 45">
+    <defs>
+     <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b5ff9b"/>
+      <stop offset="35%" stop-color="#27bd54"/>
+      <stop offset="100%" stop-color="#075c26"/>
+     </linearGradient>
+    </defs>
+
     <rect x="7" y="13" width="115" height="19" rx="9"
-      fill="#39b96b" stroke="#a3ffbd" stroke-width="2"/>
+     fill="url(#glass)" stroke="#baff9e" stroke-width="2"/>
+
     <path d="M119 13 L143 17 L143 28 L119 32 Z"
-      fill="#39b96b" stroke="#a3ffbd" stroke-width="2"/>
+     fill="#16883a" stroke="#baff9e" stroke-width="2"/>
+
     <rect x="3" y="16" width="10" height="13" rx="3"
-      fill="#a3ffbd"/>
+     fill="#d2ffb6"/>
+
     <rect x="35" y="16" width="65" height="3" rx="2"
-      fill="#c6ffcf" opacity=".65"/>
+     fill="#e1ffcf" opacity=".8"/>
+
+    <path d="M18 25 L105 25" stroke="#064c20"
+     stroke-width="2" opacity=".4"/>
    </svg>
   </div>
+
   <div class="center"></div>
  </div>
 
  <button class="spin" id="spinButton" onclick="spinBottle()">
-  🍾 КРУТИТЬ БУТЫЛОЧКУ
+  ↻ КРУТИТЬ БУТЫЛОЧКУ
  </button>
 
  <div class="result" id="result">
-  <div>Бутылочка выбрала:</div>
+  🍾 Бутылочка выбрала:
   <strong id="winner"></strong>
-  <div>✨ Твой ход!</div>
+  ✨ Твой ход!
  </div>
 
- <div class="controls">
-  <input id="playerName" maxlength="18"
-   placeholder="Имя игрока">
-  <button class="add" onclick="addPlayer()">＋ Добавить</button>
+ <div class="section">
+  <div class="controls">
+   <input id="playerName" maxlength="18"
+    placeholder="Имя игрока">
+   <button class="add" onclick="addPlayer()">＋ Добавить</button>
+  </div>
  </div>
 
  <div class="players-list">
@@ -199,12 +348,33 @@ button:disabled{opacity:.5}
  </div>
 
  <div class="hint">
-  Добавь участников и нажми кнопку вращения.
+  Добавь участников и нажми кнопку вращения 🍾
  </div>
+
 </div>
 
 <script>
-const emojis=["👨","👩","🧑","👱","👸","🤴","🧔","👩‍🦰","👨‍🦱","👩‍🦱","🧑‍🦰","👨‍🦰"];
+const emojis=[
+ "👨","👩","🧑","👱","👸","🤴",
+ "🧔","👩‍🦰","👨‍🦱","👩‍🦱","🧑‍🦰","👨‍🦰"
+];
+
+// Места игроков по краям деревянной площадки.
+// Общего круга больше нет.
+const slots=[
+ [0.13,0.13],
+ [0.37,0.12],
+ [0.63,0.12],
+ [0.87,0.13],
+ [0.88,0.38],
+ [0.88,0.62],
+ [0.87,0.87],
+ [0.63,0.88],
+ [0.37,0.88],
+ [0.13,0.87],
+ [0.12,0.62],
+ [0.12,0.38]
+];
 
 let players=[];
 let lastWinner=null;
@@ -212,7 +382,10 @@ let spinning=false;
 let currentRotation=0;
 
 try{
- const saved=JSON.parse(localStorage.getItem("bottle_game_players_v1"));
+ const saved=JSON.parse(
+  localStorage.getItem("bottle_game_players_v1")
+ );
+
  if(Array.isArray(saved)&&saved.length){
   players=saved.slice(0,12);
  }else{
@@ -223,50 +396,68 @@ try{
 }
 
 function savePlayers(){
- localStorage.setItem("bottle_game_players_v1",JSON.stringify(players));
+ localStorage.setItem(
+  "bottle_game_players_v1",
+  JSON.stringify(players)
+ );
+}
+
+function escapeHtml(text){
+ return String(text).replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ })[char]);
+}
+
+function getSlot(index){
+ const slotIndex=Math.round(index*12/players.length)%12;
+ return slots[slotIndex];
 }
 
 function renderPlayers(){
  const arena=document.getElementById("arena");
+
  arena.querySelectorAll(".player").forEach(el=>el.remove());
 
  const list=document.getElementById("playersList");
  list.innerHTML="";
+
  document.getElementById("count").textContent=players.length;
 
- const radius= Math.min(arena.clientWidth,arena.clientHeight)*0.39;
- const center=arena.clientWidth/2;
-
  players.forEach((name,i)=>{
-  const angle=(Math.PI*2*i/players.length)-Math.PI/2;
-  const x=center+Math.cos(angle)*radius;
-  const y=center+Math.sin(angle)*radius;
+  const [px,py]=getSlot(i);
+
+  const x=arena.clientWidth*px;
+  const y=arena.clientHeight*py;
 
   const el=document.createElement("div");
   el.className="player";
   el.dataset.index=i;
   el.style.left=x+"px";
   el.style.top=y+"px";
+
   el.innerHTML=`
    <div class="avatar">${emojis[i%emojis.length]}</div>
-   <div>${escapeHtml(name)}</div>
+   <div class="player-name">${escapeHtml(name)}</div>
   `;
+
   arena.appendChild(el);
 
   const row=document.createElement("div");
   row.className="player-row";
+
   row.innerHTML=`
    <span>${emojis[i%emojis.length]} ${escapeHtml(name)}</span>
-   <button class="remove" onclick="removePlayer(${i})">Удалить</button>
+   <button class="remove" onclick="removePlayer(${i})">
+    Удалить
+   </button>
   `;
+
   list.appendChild(row);
  });
-}
-
-function escapeHtml(text){
- return String(text).replace(/[&<>"']/g,char=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
- })[char]);
 }
 
 function addPlayer(){
@@ -275,36 +466,45 @@ function addPlayer(){
 
  if(!name)return alert("Введи имя игрока");
  if(players.length>=12)return alert("Максимум 12 игроков");
+
  if(players.some(p=>p.toLowerCase()===name.toLowerCase())){
   return alert("Такой игрок уже есть");
  }
 
  players.push(name);
  input.value="";
+ lastWinner=null;
+
  savePlayers();
  renderPlayers();
 }
 
 function removePlayer(index){
  if(spinning)return;
+
  players.splice(index,1);
  lastWinner=null;
+
  savePlayers();
  renderPlayers();
+
  document.getElementById("result").style.display="none";
 }
 
 function spinBottle(){
  if(spinning)return;
+
  if(players.length<2){
   alert("Добавь минимум двух игроков!");
   return;
  }
 
  spinning=true;
+
  const button=document.getElementById("spinButton");
  const bottle=document.getElementById("bottle");
  const result=document.getElementById("result");
+ const arena=document.getElementById("arena");
 
  button.disabled=true;
  result.style.display="none";
@@ -319,50 +519,75 @@ function spinBottle(){
   candidates=candidates.filter(i=>i!==lastWinner);
  }
 
- const winnerIndex=candidates[Math.floor(Math.random()*candidates.length)];
+ const winnerIndex=
+  candidates[Math.floor(Math.random()*candidates.length)];
 
- // Бутылка указывает на выбранного игрока.
- const arena=document.getElementById("arena");
- const center=arena.clientWidth/2;
- const radius=arena.clientWidth*0.39;
- const angle=(Math.PI*2*winnerIndex/players.length)-Math.PI/2;
- const targetX=center+Math.cos(angle)*radius;
- const targetY=center+Math.sin(angle)*radius;
+ // Находим реальное положение выбранного игрока.
+ const [px,py]=getSlot(winnerIndex);
 
- // Направление бутылки — от центра к игроку.
- const direction=Math.atan2(targetY-center,targetX-center);
+ const targetX=arena.clientWidth*px;
+ const targetY=arena.clientHeight*py;
+
+ const centerX=arena.clientWidth/2;
+ const centerY=arena.clientHeight/2;
+
+ // Бутылка направляется точно к выбранному игроку.
+ const direction=Math.atan2(
+  targetY-centerY,
+  targetX-centerX
+ );
+
  const degrees=direction*180/Math.PI;
 
  currentRotation+=360*6;
- const finalRotation=currentRotation+(degrees-currentRotation%360+360)%360;
+
+ const finalRotation=
+  currentRotation+
+  (degrees-currentRotation%360+360)%360;
 
  bottle.style.transition="none";
- bottle.style.transform=`translate(-50%,-50%) rotate(${currentRotation}deg)`;
+ bottle.style.transform=
+  `translate(-50%,-50%) rotate(${currentRotation}deg)`;
+
  void bottle.offsetWidth;
 
- bottle.style.transition="transform 4.5s cubic-bezier(.12,.75,.12,1)";
- bottle.style.transform=`translate(-50%,-50%) rotate(${finalRotation}deg)`;
+ bottle.style.transition=
+  "transform 4.5s cubic-bezier(.12,.75,.12,1)";
+
+ bottle.style.transform=
+  `translate(-50%,-50%) rotate(${finalRotation}deg)`;
 
  currentRotation=finalRotation;
 
  setTimeout(()=>{
-  document.querySelectorAll(".player")[winnerIndex].classList.add("selected");
-  document.getElementById("winner").textContent=players[winnerIndex];
+  const selected=document.querySelector(
+   `.player[data-index="${winnerIndex}"]`
+  );
+
+  if(selected)selected.classList.add("selected");
+
+  document.getElementById("winner").textContent=
+   players[winnerIndex];
+
   result.style.display="block";
+
   lastWinner=winnerIndex;
   spinning=false;
   button.disabled=false;
+
  },4600);
 }
 
-document.getElementById("playerName").addEventListener("keydown",e=>{
- if(e.key==="Enter")addPlayer();
-});
+document.getElementById("playerName")
+ .addEventListener("keydown",e=>{
+  if(e.key==="Enter")addPlayer();
+ });
 
 window.addEventListener("resize",renderPlayers);
 
 savePlayers();
 renderPlayers();
 </script>
+
 </body>
 </html>
