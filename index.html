@@ -1,587 +1,368 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Бутылочка — Игра знакомств</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ background:radial-gradient(circle at top,#24345b,#0b1020 70%);
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+ padding:20px 12px;
+}
+h1{margin:8px 0;font-size:30px}
+.subtitle{color:#aab8d8;margin-bottom:20px}
+.game{
+ max-width:500px;
+ margin:auto;
+}
+.arena{
+ width:min(90vw,390px);
+ height:min(90vw,390px);
+ margin:20px auto;
+ position:relative;
+ border-radius:50%;
+ border:2px solid #53658c;
+ background:radial-gradient(circle,#26385c,#111b32 70%);
+ box-shadow:0 0 35px #4169e155,inset 0 0 35px #0008;
+}
+.player{
+ position:absolute;
+ width:75px;
+ transform:translate(-50%,-50%);
+ font-size:13px;
+ font-weight:bold;
+}
+.avatar{
+ width:48px;
+ height:48px;
+ margin:auto auto 5px;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ font-size:25px;
+ background:#344c78;
+ border:2px solid #829bd0;
+}
+.player.selected .avatar{
+ background:#e5a92c;
+ border-color:#ffe28a;
+ box-shadow:0 0 22px #ffc44d;
+}
+.bottle{
+ position:absolute;
+ left:50%;
+ top:50%;
+ width:125px;
+ height:38px;
+ transform:translate(-50%,-50%);
+ transform-origin:50% 50%;
+ z-index:2;
+}
+.bottle svg{
+ width:100%;
+ height:100%;
+ overflow:visible;
+}
+.bottle.spinning{
+ transition:transform 4.5s cubic-bezier(.12,.75,.12,1);
+}
+.center{
+ position:absolute;
+ width:12px;
+ height:12px;
+ border-radius:50%;
+ background:#ffd36b;
+ left:50%;
+ top:50%;
+ transform:translate(-50%,-50%);
+ z-index:3;
+ box-shadow:0 0 12px #ffd36b;
+}
+button{
+ border:0;
+ border-radius:14px;
+ padding:15px 20px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.spin{
+ width:100%;
+ color:#17120a;
+ background:linear-gradient(135deg,#ffd66b,#f29d27);
+ box-shadow:0 5px 20px #f4a52c44;
+}
+button:disabled{opacity:.5}
+.controls{
+ display:flex;
+ gap:8px;
+ margin-top:12px;
+}
+.controls input{
+ flex:1;
+ min-width:0;
+ padding:13px;
+ border-radius:12px;
+ border:1px solid #53658c;
+ background:#182541;
+ color:white;
+ font-size:16px;
+}
+.add{
+ background:#385b9a;
+ color:white;
+}
+.players-list{
+ margin:20px 0;
+ padding:15px;
+ border-radius:16px;
+ background:#172440;
+ text-align:left;
+}
+.players-list h3{margin:0 0 12px}
+.player-row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:8px 0;
+ border-bottom:1px solid #ffffff15;
+}
+.remove{
+ padding:5px 11px;
+ background:#713b4a;
+ color:white;
+ font-size:13px;
+}
+.result{
+ display:none;
+ margin-top:18px;
+ padding:20px;
+ border-radius:18px;
+ background:linear-gradient(135deg,#344d78,#202d4d);
+}
+.result strong{
+ display:block;
+ color:#ffd36b;
+ font-size:27px;
+ margin:10px;
+}
+.hint{color:#aab8d8;font-size:13px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="game">
+ <h1>🍾 Бутылочка</h1>
+ <div class="subtitle">Игра знакомств и новых впечатлений</div>
 
- targetMarker=L.marker(e.latlng).addTo(map);
+ <div class="arena" id="arena">
+  <div class="bottle" id="bottle">
+   <svg viewBox="0 0 150 45">
+    <rect x="7" y="13" width="115" height="19" rx="9"
+      fill="#39b96b" stroke="#a3ffbd" stroke-width="2"/>
+    <path d="M119 13 L143 17 L143 28 L119 32 Z"
+      fill="#39b96b" stroke="#a3ffbd" stroke-width="2"/>
+    <rect x="3" y="16" width="10" height="13" rx="3"
+      fill="#a3ffbd"/>
+    <rect x="35" y="16" width="65" height="3" rx="2"
+      fill="#c6ffcf" opacity=".65"/>
+   </svg>
+  </div>
+  <div class="center"></div>
+ </div>
 
- targetMarker.bindPopup(
-  "Игровая точка<br>"+
-  "Широта: "+selectedPoint.lat+"<br>"+
-  "Долгота: "+selectedPoint.lng
- ).openPopup();
+ <button class="spin" id="spinButton" onclick="spinBottle()">
+  🍾 КРУТИТЬ БУТЫЛОЧКУ
+ </button>
 
- document.getElementById("targetPanel").style.display="block";
- document.getElementById("targetCoords").textContent=
-  "Широта: "+selectedPoint.lat+" | Долгота: "+selectedPoint.lng;
+ <div class="result" id="result">
+  <div>Бутылочка выбрала:</div>
+  <strong id="winner"></strong>
+  <div>✨ Твой ход!</div>
+ </div>
+
+ <div class="controls">
+  <input id="playerName" maxlength="18"
+   placeholder="Имя игрока">
+  <button class="add" onclick="addPlayer()">＋ Добавить</button>
+ </div>
+
+ <div class="players-list">
+  <h3>👥 Участники (<span id="count">0</span>/12)</h3>
+  <div id="playersList"></div>
+ </div>
+
+ <div class="hint">
+  Добавь участников и нажми кнопку вращения.
+ </div>
+</div>
+
+<script>
+const emojis=["👨","👩","🧑","👱","👸","🤴","🧔","👩‍🦰","👨‍🦱","👩‍🦱","🧑‍🦰","👨‍🦰"];
+
+let players=[];
+let lastWinner=null;
+let spinning=false;
+let currentRotation=0;
+
+try{
+ const saved=JSON.parse(localStorage.getItem("bottle_game_players_v1"));
+ if(Array.isArray(saved)&&saved.length){
+  players=saved.slice(0,12);
+ }else{
+  players=["Аня","Максим","Катя","Дима"];
+ }
+}catch(e){
+ players=["Аня","Максим","Катя","Дима"];
 }
 
-function clearGamePoint(){
- if(targetMarker){
-  map.removeLayer(targetMarker);
-  targetMarker=null;
+function savePlayers(){
+ localStorage.setItem("bottle_game_players_v1",JSON.stringify(players));
+}
+
+function renderPlayers(){
+ const arena=document.getElementById("arena");
+ arena.querySelectorAll(".player").forEach(el=>el.remove());
+
+ const list=document.getElementById("playersList");
+ list.innerHTML="";
+ document.getElementById("count").textContent=players.length;
+
+ const radius= Math.min(arena.clientWidth,arena.clientHeight)*0.39;
+ const center=arena.clientWidth/2;
+
+ players.forEach((name,i)=>{
+  const angle=(Math.PI*2*i/players.length)-Math.PI/2;
+  const x=center+Math.cos(angle)*radius;
+  const y=center+Math.sin(angle)*radius;
+
+  const el=document.createElement("div");
+  el.className="player";
+  el.dataset.index=i;
+  el.style.left=x+"px";
+  el.style.top=y+"px";
+  el.innerHTML=`
+   <div class="avatar">${emojis[i%emojis.length]}</div>
+   <div>${escapeHtml(name)}</div>
+  `;
+  arena.appendChild(el);
+
+  const row=document.createElement("div");
+  row.className="player-row";
+  row.innerHTML=`
+   <span>${emojis[i%emojis.length]} ${escapeHtml(name)}</span>
+   <button class="remove" onclick="removePlayer(${i})">Удалить</button>
+  `;
+  list.appendChild(row);
+ });
+}
+
+function escapeHtml(text){
+ return String(text).replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ })[char]);
+}
+
+function addPlayer(){
+ const input=document.getElementById("playerName");
+ const name=input.value.trim();
+
+ if(!name)return alert("Введи имя игрока");
+ if(players.length>=12)return alert("Максимум 12 игроков");
+ if(players.some(p=>p.toLowerCase()===name.toLowerCase())){
+  return alert("Такой игрок уже есть");
  }
 
- selectedPoint=null;
-
- document.getElementById("targetPanel").style.display="none";
- document.getElementById("targetCoords").textContent="ТОЧКА НЕ ВЫБРАНА";
+ players.push(name);
+ input.value="";
+ savePlayers();
+ renderPlayers();
 }
-function confirmGamePoint(){
- if(!selectedPoint){
-  alert("Сначала выбери игровую точку на карте!");
+
+function removePlayer(index){
+ if(spinning)return;
+ players.splice(index,1);
+ lastWinner=null;
+ savePlayers();
+ renderPlayers();
+ document.getElementById("result").style.display="none";
+}
+
+function spinBottle(){
+ if(spinning)return;
+ if(players.length<2){
+  alert("Добавь минимум двух игроков!");
   return;
  }
 
- document.getElementById("pointStatus").textContent=
-  "ИГРОВАЯ ТОЧКА ПОДТВЕРЖДЕНА";
+ spinning=true;
+ const button=document.getElementById("spinButton");
+ const bottle=document.getElementById("bottle");
+ const result=document.getElementById("result");
 
- document.getElementById("pointStatus").style.color="#65e6a0";
-}
-// СЦЕНА
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb,65,145);
+ button.disabled=true;
+ result.style.display="none";
 
-const camera=new THREE.PerspectiveCamera(
- 45,window.innerWidth/window.innerHeight,0.1,500
-);
-camera.position.set(8,5,10);
-
-const renderer=new THREE.WebGLRenderer({
- antialias:true,
- powerPreference:"high-performance"
-});
-renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputEncoding=THREE.sRGBEncoding;
-document.getElementById("scene").appendChild(renderer.domElement);
-
-// КАМЕРА
-const controls=new THREE.OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;
-controls.dampingFactor=0.06;
-controls.minDistance=4;
-controls.maxDistance=35;
-controls.maxPolarAngle=Math.PI*0.48;
-controls.target.set(0,2,0);
-
-// СВЕТ
-scene.add(new THREE.HemisphereLight(0xc9e7ff,0x53613a,1.8));
-
-const sunLight=new THREE.DirectionalLight(0xffffff,2.2);
-sunLight.position.set(-15,25,12);
-sunLight.castShadow=true;
-sunLight.shadow.mapSize.set(1024,1024);
-scene.add(sunLight);
-
-
- // РЕАЛИСТИЧНАЯ ЗЕМЛЯ И ТРАВА
-const grassCanvas=document.createElement("canvas");
-grassCanvas.width=1024;
-grassCanvas.height=1024;
-
-const gctx=grassCanvas.getContext("2d");
-
-// Основной цвет травы
-gctx.fillStyle="#557b35";
-gctx.fillRect(0,0,1024,1024);
-
-// Неоднородные участки травы и почвы
-for(let i=0;i<650;i++){
- const x=Math.random()*1024;
- const y=Math.random()*1024;
- const r=8+Math.random()*35;
-
- const colors=[
-  "rgba(110,135,59,0.20)",
-  "rgba(38,75,31,0.25)",
-  "rgba(139,112,62,0.16)",
-  "rgba(75,105,43,0.25)"
- ];
-
- gctx.fillStyle=colors[Math.floor(Math.random()*colors.length)];
- gctx.beginPath();
- gctx.ellipse(x,y,r,r*.65,Math.random()*3,0,Math.PI*2);
- gctx.fill();
-}
-
-// Множество тонких травинок
-for(let i=0;i<26000;i++){
- const x=Math.random()*1024;
- const y=Math.random()*1024;
-
- gctx.strokeStyle=Math.random()>.5?"#91a957":"#294d27";
- gctx.globalAlpha=.25+Math.random()*.4;
- gctx.lineWidth=.5+Math.random()*1.2;
-
- gctx.beginPath();
- gctx.moveTo(x,y);
- gctx.lineTo(x+(Math.random()-.5)*5,y-2-Math.random()*9);
- gctx.stroke();
-}
-
-// Мелкие камешки
-gctx.globalAlpha=1;
-for(let i=0;i<350;i++){
- const x=Math.random()*1024;
- const y=Math.random()*1024;
- const r=1+Math.random()*2.5;
-
- gctx.fillStyle=Math.random()>.5?"#777866":"#aaa18a";
- gctx.beginPath();
- gctx.ellipse(x,y,r,r*.65,Math.random()*3,0,Math.PI*2);
- gctx.fill();
-}
-
-gctx.globalAlpha=1;
-
-const grassTexture=new THREE.CanvasTexture(grassCanvas);
-grassTexture.wrapS=THREE.RepeatWrapping;
-grassTexture.wrapT=THREE.RepeatWrapping;
-grassTexture.repeat.set(25,25);
-grassTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
-
-// РЕЛЬЕФ МЕЛКИХ ДЕТАЛЕЙ
-const ground=new THREE.Mesh(
- new THREE.PlaneGeometry(500,500),
- new THREE.MeshStandardMaterial({
-  map:grassTexture,
-  bumpMap:grassTexture,
-  bumpScale:0.055,
-  roughness:1
- })
-);
-
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-.91;
-ground.receiveShadow=true;
-scene.add(ground);
-
-
-// ХОЛМЫ
-const hillMat=new THREE.MeshStandardMaterial({color:0x648c47,roughness:1});
-for(let i=0;i<14;i++){
- const a=i/14*Math.PI*2;
- const hill=new THREE.Mesh(
-  new THREE.SphereGeometry(1,18,12),hillMat
- );
- const r=42+(i%3)*8;
- hill.position.set(Math.cos(a)*r,-2.5,Math.sin(a)*r-15);
- hill.scale.set(18+(i%4)*3,6+(i%3)*2,12);
- scene.add(hill);
-}
-
-// ДЕРЕВЬЯ
-const trunkMat=new THREE.MeshStandardMaterial({color:0x60452d});
-const leafMats=[
- new THREE.MeshStandardMaterial({color:0x245b32}),
- new THREE.MeshStandardMaterial({color:0x34733b}),
- new THREE.MeshStandardMaterial({color:0x416f36})
-];
-
-function makeTree(x,z,size){
- const tree=new THREE.Group();
- const h=2.1;
-
- const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.12,.2,h,7),trunkMat
- );
- trunk.position.y=h/2;
- tree.add(trunk);
-
- for(let k=0;k<3;k++){
-  const crown=new THREE.Mesh(
-   new THREE.ConeGeometry(.9-k*.14,1.5,7),
-   leafMats[k%3]
-  );
-  crown.position.y=h*.6+k*.62;
-  tree.add(crown);
- }
- tree.position.set(x,-.9,z);
- tree.scale.setScalar(size);
- scene.add(tree);
-}
-
-for(let i=0;i<65;i++){
- const a=Math.random()*Math.PI*2;
- const r=11+Math.random()*27;
- const x=Math.cos(a)*r;
- const z=Math.sin(a)*r-10;
- if(Math.abs(x)<7&&z>-13&&z<5)continue;
- makeTree(x,z,.8+Math.random()*.7);
-}
-
-// ОБЛАКА
-const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff});
-for(let i=0;i<10;i++){
- const cloud=new THREE.Group();
- for(let j=0;j<5;j++){
-  const puff=new THREE.Mesh(
-   new THREE.SphereGeometry(.8+Math.random()*.45,12,10),
-   cloudMat
-  );
-  puff.position.set((j-2)*.75,Math.random()*.3,0);
-  puff.scale.y=.65;
-  cloud.add(puff);
- }
- cloud.position.set(
-  (Math.random()-.5)*70,
-  14+Math.random()*9,
-  -35-Math.random()*40
- );
- cloud.scale.setScalar(1+Math.random());
- scene.add(cloud);
-}
-
-// СОЛНЦЕ
-const sun=new THREE.Mesh(
- new THREE.SphereGeometry(3,20,16),
- new THREE.MeshBasicMaterial({color:0xffedb0})
-);
-sun.position.set(-28,24,-65);
-scene.add(sun);
-
-// РАКЕТА — ДЕКОРАТИВНАЯ 3D-МОДЕЛЬ
-const rocket=new THREE.Group();
-scene.add(rocket);
-
-const bodyMat=new THREE.MeshStandardMaterial({
- color:0x46515b,metalness:.72,roughness:.3
-});
-const metalMat=new THREE.MeshStandardMaterial({
- color:0xb0bac3,metalness:.88,roughness:.22
-});
-
-const profile=[
- new THREE.Vector2(0,-.30),
- new THREE.Vector2(.48,-.30),
- new THREE.Vector2(.48,3.45)
-];
-
-for(let i=1;i<=20;i++){
- const t=i/20;
- const smooth=t*t*(3-2*t);
- const radius=.48-.08*smooth;
- profile.push(new THREE.Vector2(radius,3.45+.30*t));
-}
-
-for(let i=1;i<=80;i++){
- const t=i/80;
- const radius=.40*Math.pow(1-t,.85);
- profile.push(new THREE.Vector2(radius,3.75+1.40*t));
-}
-
-const body=new THREE.Mesh(
- new THREE.LatheGeometry(profile,128),bodyMat
-);
-body.castShadow=true;
-body.receiveShadow=true;
-rocket.add(body);
-
-// ЧЕТЫРЕ ДЕКОРАТИВНЫХ ХВОСТОВЫХ ЭЛЕМЕНТА
-for(let i=0;i<4;i++){
- const shape=new THREE.Shape();
- shape.moveTo(0,0);
- shape.lineTo(0,.9);
- shape.lineTo(.24,.35);
- shape.lineTo(.24,0);
- shape.closePath();
-
- const fin=new THREE.Mesh(
-  new THREE.ExtrudeGeometry(shape,{
-   depth:.035,bevelEnabled:false
-  }),
-  new THREE.MeshStandardMaterial({
-   color:0x263747,metalness:.3,roughness:.6
-  })
- );
-
- const a=i*Math.PI/2;
- fin.position.set(Math.cos(a)*.43,-.05,Math.sin(a)*.43);
- fin.rotation.y=-a;
- fin.castShadow=true;
- fin.receiveShadow=true;
- rocket.add(fin);
-}
-
-rocket.scale.set(.94,1.20,.94);
-
-// ПЛОЩАДКА
-const floor=new THREE.Mesh(
- new THREE.CylinderGeometry(3.2,3.2,.18,48),
- new THREE.MeshStandardMaterial({
-  color:0x303c45,metalness:.5,roughness:.65
- })
-);
-floor.position.y=-.8;
-floor.receiveShadow=true;
-scene.add(floor);
-
-const ring=new THREE.Mesh(
- new THREE.TorusGeometry(2.7,.025,8,80),metalMat
-);
-ring.rotation.x=Math.PI/2;
-ring.position.y=-.69;
-scene.add(ring);
-// ДОПОЛНИТЕЛЬНОЕ ОФОРМЛЕНИЕ СТАРТОВОЙ ПЛОЩАДКИ
-const padBase = new THREE.Mesh(
- new THREE.CylinderGeometry(4.8,4.8,.16,64),
- new THREE.MeshStandardMaterial({
-  color:0x59636a,
-  metalness:.25,
-  roughness:.85
- })
-);
-padBase.position.y=-.98;
-padBase.receiveShadow=true;
-scene.add(padBase);
-
-// ВНЕШНЕЕ МЕТАЛЛИЧЕСКОЕ КОЛЬЦО
-const padOuterRing = new THREE.Mesh(
- new THREE.TorusGeometry(4.35,.035,8,100),
- metalMat
-);
-padOuterRing.rotation.x=Math.PI/2;
-padOuterRing.position.y=-.885;
-scene.add(padOuterRing);
-
-// ЖЁЛТОЕ ВНУТРЕННЕЕ КОЛЬЦО
-const padInnerRing = new THREE.Mesh(
- new THREE.TorusGeometry(3.65,.025,8,100),
- new THREE.MeshStandardMaterial({color:0xf0b94d})
-);
-padInnerRing.rotation.x=Math.PI/2;
-padInnerRing.position.y=-.885;
-scene.add(padInnerRing);
-
-// РАЗМЕТКА ПО КРАЮ ПЛОЩАДКИ
-const markingMat = new THREE.MeshStandardMaterial({
- color:0xe4e8e9,
- roughness:.8
-});
-
-for(let i=0;i<24;i++){
- const a=i/24*Math.PI*2;
-
- const mark=new THREE.Mesh(
-  new THREE.BoxGeometry(.42,.018,.075),
-  markingMat
- );
-
- mark.position.set(
-  Math.cos(a)*4.05,
-  -.875,
-  Math.sin(a)*4.05
- );
-
- mark.rotation.y=-a;
- scene.add(mark);
-}
-
-// СИГНАЛЬНЫЕ ОГНИ
-const padLights=[];
-
-for(let i=0;i<8;i++){
- const a=i/8*Math.PI*2;
-
- const lamp=new THREE.Mesh(
-  new THREE.SphereGeometry(.105,10,8),
-  new THREE.MeshBasicMaterial({color:0x55dfff})
- );
-
- lamp.position.set(
-  Math.cos(a)*4.55,
-  -.72,
-  Math.sin(a)*4.55
- );
-
- scene.add(lamp);
- padLights.push(lamp);
-}
-
-// ПЛАМЯ
-const flameGroup = new THREE.Group();
-rocket.add(flameGroup);
-
-const flameMat = new THREE.MeshBasicMaterial({
- color:0xff6a00,
- transparent:true,
- opacity:0.95
-});
-
-const flameCoreMat = new THREE.MeshBasicMaterial({
- color:0xffe16a,
- transparent:true,
- opacity:0.95
-});
-
-const flame = new THREE.Mesh(
- new THREE.ConeGeometry(.32,2.2,16),
- flameMat
-);
-flame.rotation.x=Math.PI;
-flame.position.y=-1.65;
-flameGroup.add(flame);
-
-const flameCore = new THREE.Mesh(
- new THREE.ConeGeometry(.15,1.5,12),
- flameCoreMat
-);
-flameCore.rotation.x=Math.PI;
-flameCore.position.y=-1.45;
-flameGroup.add(flameCore);
-
-flameGroup.visible=false;
-
-// ДЫМОВЫЕ ЧАСТИЦЫ
-const smokeParticles=[];
-
-for(let i=0;i<35;i++){
- const material=new THREE.MeshBasicMaterial({
-  color:0xcbd0d2,
-  transparent:true,
-  opacity:0,
-  depthWrite:false
+ document.querySelectorAll(".player").forEach(el=>{
+  el.classList.remove("selected");
  });
 
- const puff=new THREE.Mesh(
-  new THREE.SphereGeometry(.35+Math.random()*.45,10,8),
-  material
- );
+ let candidates=players.map((name,index)=>index);
 
- puff.visible=false;
- scene.add(puff);
-
- smokeParticles.push({
-  mesh:puff,
-  material:material,
-  speed:.025+Math.random()*.045,
-  size:.7+Math.random()*1.5,
-  active:false
- });
-}
-
-function createSmoke(){
- for(const p of smokeParticles){
-  if(!p.active){
-   p.active=true;
-   p.mesh.visible=true;
-   p.mesh.position.set(
-    (Math.random()-.5)*1.8,
-    -.65,
-    (Math.random()-.5)*1.8
-   );
-   p.mesh.scale.setScalar(.5);
-   p.material.opacity=.48;
-   break;
-  }
- }
-}
-
-function updateSmoke(){
- for(const p of smokeParticles){
-  if(!p.active)continue;
-
-  p.mesh.position.y+=p.speed;
-  p.mesh.position.x+=(Math.random()-.5)*.025;
-  p.mesh.position.z+=(Math.random()-.5)*.025;
-
-  p.mesh.scale.addScalar(.012);
-  p.material.opacity-=.003;
-
-  if(p.material.opacity<=0){
-   p.active=false;
-   p.mesh.visible=false;
-  }
- }
-}
-
-// ВИЗУАЛЬНАЯ АНИМАЦИЯ
-let launchStart=0;
-
-function launchRocket(){
- if(launchStart)return;
- launchStart=Date.now();
- flameGroup.visible=true;
- document.getElementById("status").textContent="АНИМАЦИЯ ЗАПУСКА";
-}
-function returnRocket(){
- launchStart=0;
- rocket.position.y=0;
- flameGroup.visible=false;
-
- for(const p of smokeParticles){
-  p.active=false;
-  p.mesh.visible=false;
+ if(players.length>2 && lastWinner!==null){
+  candidates=candidates.filter(i=>i!==lastWinner);
  }
 
- document.getElementById("status").textContent="НА ПЛОЩАДКЕ";
+ const winnerIndex=candidates[Math.floor(Math.random()*candidates.length)];
+
+ // Бутылка указывает на выбранного игрока.
+ const arena=document.getElementById("arena");
+ const center=arena.clientWidth/2;
+ const radius=arena.clientWidth*0.39;
+ const angle=(Math.PI*2*winnerIndex/players.length)-Math.PI/2;
+ const targetX=center+Math.cos(angle)*radius;
+ const targetY=center+Math.sin(angle)*radius;
+
+ // Направление бутылки — от центра к игроку.
+ const direction=Math.atan2(targetY-center,targetX-center);
+ const degrees=direction*180/Math.PI;
+
+ currentRotation+=360*6;
+ const finalRotation=currentRotation+(degrees-currentRotation%360+360)%360;
+
+ bottle.style.transition="none";
+ bottle.style.transform=`translate(-50%,-50%) rotate(${currentRotation}deg)`;
+ void bottle.offsetWidth;
+
+ bottle.style.transition="transform 4.5s cubic-bezier(.12,.75,.12,1)";
+ bottle.style.transform=`translate(-50%,-50%) rotate(${finalRotation}deg)`;
+
+ currentRotation=finalRotation;
+
+ setTimeout(()=>{
+  document.querySelectorAll(".player")[winnerIndex].classList.add("selected");
+  document.getElementById("winner").textContent=players[winnerIndex];
+  result.style.display="block";
+  lastWinner=winnerIndex;
+  spinning=false;
+  button.disabled=false;
+ },4600);
 }
 
-function cameraZoom(factor){
- camera.position.sub(controls.target).multiplyScalar(factor);
- controls.update();
-}
-
-function resetView(){
- camera.position.set(8,5,10);
- controls.target.set(0,2,0);
- controls.update();
-}
-
-// АНИМАЦИЯ СЦЕНЫ
-function animate(){
- requestAnimationFrame(animate);
-
- updateSmoke();
-
- if(launchStart){
- const elapsed=(Date.now()-launchStart)/1000;
-
- if(elapsed<4.8){
-  const t=elapsed/4.8;
-  const smooth=t*t*(3-2*t);
-
-  rocket.position.y=13*smooth;
-
-  flameGroup.visible=true;
-
-  flame.scale.set(
-   1+Math.random()*.16,
-   .85+Math.random()*.3,
-   1+Math.random()*.16
-  );
-
-  if(elapsed>.35)createSmoke();
-
- }else if(elapsed<6.5){
-  rocket.position.y=13;
-  flameGroup.visible=false;
-
- }else{
-  returnRocket();
- }
-}
-
-// СИГНАЛЬНЫЕ ОГНИ
-const pulse=0.72+Math.sin(Date.now()*.004)*.22;
-
-padLights.forEach((lamp,i)=>{
- lamp.material.color.setHex(
-  i%2===0?0x55dfff:0xffc65a
- );
-
- lamp.scale.setScalar(pulse);
+document.getElementById("playerName").addEventListener("keydown",e=>{
+ if(e.key==="Enter")addPlayer();
 });
- renderer.render(scene,camera);
-}
-animate();
 
-window.addEventListener("resize",()=>{
- camera.aspect=window.innerWidth/window.innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(window.innerWidth,window.innerHeight);
-});
+window.addEventListener("resize",renderPlayers);
+
+savePlayers();
+renderPlayers();
 </script>
 </body>
 </html>
